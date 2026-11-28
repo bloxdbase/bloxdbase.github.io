@@ -4,8 +4,8 @@ A personal GitHub Pages portfolio for **BloxdBase**.
 
 ## Projects
 
-- [BloxdBlox](https://github.com/christynege4-creator/BloxdBlox) — a project built with HTML.
-- [BloxdBuilder](https://github.com/christynege4-creator/BloxdBuilder) — a project built with HTML and hosted on GitHub Pages.
+- [BloxdBlox](https://christynege4-creator.github.io/BloxdBlox) — a project built with HTML.
+- [BloxdBuilder](https://christynege4-creator.github.io/BloxdBuilder) — a project built with HTML and hosted on GitHub Pages.
 
 ## Website
 
