@@ -1,27 +1,19 @@
 # BloxdBase
 
-A personal GitHub Pages portfolio for **BloxdBase**.
+BloxdBase is a personal GitHub Pages site featuring projects and tools for Bloxd.io creators.
 
 ## Projects
 
-- [BloxdBlox](https://christynege4-creator.github.io/BloxdBlox) — a project built with HTML.
-- [BloxdBuilder](https://christynege4-creator.github.io/BloxdBuilder) — a project built with HTML and hosted on GitHub Pages.
+- [BloxdBlox](https://github.com/christynege4-creator/BloxdBlox)
+- [BloxdBuilder](https://github.com/christynege4-creator/BloxdBuilder)
+
+## Bloxd.io code editor
+
+Open the [BloxdBase code editor](https://christynege4-creator.github.io/code-editor.html) to write Bloxd.io JavaScript with Monaco Editor, syntax diagnostics, Bloxd API type declarations from this repository's `node_modules/@bloxd` files, browser-local autosave, and JavaScript file download. The editor checks code for feedback; it does not run code or replace Bloxd's own runtime.
 
 ## Website
 
-Visit the live site at:
-
-**https://christynege4-creator.github.io**
-
-## Local preview
-
-Open `index.html` directly in a browser, or serve the directory locally:
-
-```bash
-python3 -m http.server 8000
-```
-
-Then visit `http://localhost:8000`.
+Visit **https://christynege4-creator.github.io**.
 
 ## License
 
