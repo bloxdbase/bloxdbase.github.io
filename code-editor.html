@@ -11,9 +11,9 @@
   <style>
     :root { color-scheme: dark; --bg:#101527; --panel:#171e32; --line:#2a3450; --text:#eef1ff; --muted:#9ba7c2; --accent:#9c8cff; --green:#77d6ab; --red:#ff7f8a; }
     * { box-sizing:border-box; }
-    body { margin:0; height:100vh; min-height:540px; overflow:hidden; background:var(--bg); color:var(--text); font:14px 'DM Sans',system-ui,sans-serif; }
+    body { margin:0; height:100vh; min-height:540px; overflow:hidden; background:var(--bg); color:var(--text); font:14px system-ui,sans-serif; }
     button,a { font:inherit; }
-    .app { display:flex; flex-direction:column; height:100%; }
+    .app { display:flex; flex-direction:column; height:100vh; min-height:540px; }
     .topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; min-height:68px; padding:10px 20px; border-bottom:1px solid var(--line); background:#12192b; }
     .brand { display:flex; align-items:center; gap:11px; color:var(--text); font-weight:700; text-decoration:none; white-space:nowrap; }
     .brand img { width:40px; height:40px; border-radius:12px; }
@@ -24,34 +24,32 @@
     .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:36px; padding:0 12px; border:1px solid var(--line); border-radius:9px; color:var(--text); background:#1b243b; cursor:pointer; text-decoration:none; white-space:nowrap; }
     .btn:hover { border-color:#66729a; background:#222d48; }
     .btn.primary { border-color:#8b7bed; background:#7766df; color:#fff; font-weight:700; }
-    .btn.primary:hover { background:#8878ec; }
     .workspace { display:grid; grid-template-columns:minmax(0,1fr) 330px; flex:1; min-height:0; }
     .editor-pane { display:flex; flex-direction:column; min-width:0; min-height:0; }
     .tabbar { display:flex; align-items:center; justify-content:space-between; min-height:42px; padding:0 16px; border-bottom:1px solid var(--line); background:#151c2e; color:var(--muted); }
     .tab { display:flex; align-items:center; gap:9px; align-self:stretch; padding:0 12px; border-bottom:2px solid var(--accent); color:var(--text); }
     #editor { flex:1; min-height:0; }
+    .fallback-editor { display:block; width:100%; height:100%; min-height:300px; padding:18px 22px; resize:none; border:0; outline:0; background:#1e1e1e; color:#d4d4d4; font:14px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:2; white-space:pre; overflow:auto; }
     .sidebar { display:flex; flex-direction:column; min-height:0; border-left:1px solid var(--line); background:#141b2d; }
     .side-head { display:flex; align-items:center; justify-content:space-between; min-height:43px; padding:0 15px; border-bottom:1px solid var(--line); font-size:12px; font-weight:700; letter-spacing:.08em; }
     .status-pill { padding:4px 8px; border-radius:99px; color:var(--green); background:rgba(119,214,171,.11); font-size:11px; letter-spacing:0; }
     .status-pill.errors { color:var(--red); background:rgba(255,127,138,.12); }
     .help { padding:15px; border-bottom:1px solid var(--line); color:var(--muted); font-size:12px; line-height:1.55; }
     .help strong { color:var(--text); }
-    .help code { color:#c8bcff; }
     .problems { flex:1; min-height:100px; overflow:auto; padding:10px; }
     .empty { margin:10px 4px; color:var(--muted); font-size:12px; line-height:1.6; }
-    .problem { display:block; width:100%; margin-bottom:7px; padding:10px; border:1px solid rgba(255,127,138,.2); border-radius:8px; color:var(--text); background:rgba(255,127,138,.06); text-align:left; cursor:pointer; }
-    .problem:hover { background:rgba(255,127,138,.12); }
+    .problem { display:block; width:100%; margin-bottom:7px; padding:10px; border:1px solid rgba(255,127,138,.2); border-radius:8px; color:var(--text); background:rgba(255,127,138,.06); text-align:left; }
     .problem-title { display:block; margin-bottom:5px; color:#ff9da5; font-weight:700; }
     .problem-loc { display:block; color:var(--muted); font-size:11px; }
     .statusbar { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:27px; padding:0 12px; border-top:1px solid var(--line); background:#171e32; color:var(--muted); font-size:11px; }
     .status-left,.status-right { display:flex; gap:14px; align-items:center; }
     .status-good { color:var(--green); }
-    .toast { position:fixed; right:18px; bottom:42px; padding:10px 14px; border:1px solid var(--line); border-radius:9px; background:#222d48; box-shadow:0 8px 28px #0005; opacity:0; pointer-events:none; transform:translateY(8px); transition:.18s ease; }
+    .toast { position:fixed; right:18px; bottom:42px; padding:10px 14px; border:1px solid var(--line); border-radius:9px; background:#222d48; opacity:0; pointer-events:none; transform:translateY(8px); transition:.18s ease; }
     .toast.show { opacity:1; transform:translateY(0); }
     .loading { display:grid; height:100%; place-items:center; color:var(--muted); }
     .spinner { display:inline-block; width:15px; height:15px; margin-right:9px; border:2px solid #536080; border-top-color:var(--accent); border-radius:50%; vertical-align:middle; animation:spin .8s linear infinite; }
     @keyframes spin { to { transform:rotate(360deg); } }
-    @media(max-width:850px) { body { overflow:auto; height:auto; min-height:100vh; } .app { min-height:100vh; height:auto; } .topbar { flex-wrap:wrap; padding:10px 12px; } .title { order:3; width:100%; } .actions { margin-left:auto; } .workspace { grid-template-columns:1fr; grid-template-rows:minmax(440px,65vh) auto; } .sidebar { min-height:240px; border-top:1px solid var(--line); border-left:0; } #editor { min-height:440px; } .statusbar { position:sticky; bottom:0; } }
+    @media(max-width:850px) { body { overflow:auto; height:auto; } .app { min-height:100vh; height:auto; } .topbar { flex-wrap:wrap; padding:10px 12px; } .title { order:3; width:100%; } .actions { margin-left:auto; } .workspace { grid-template-columns:1fr; grid-template-rows:minmax(440px,65vh) auto; } .sidebar { min-height:240px; border-top:1px solid var(--line); border-left:0; } #editor { min-height:440px; } .statusbar { position:sticky; bottom:0; } }
     @media(max-width:520px) { .brand span { display:none; } .btn { padding:0 9px; font-size:12px; } .actions { gap:5px; } .help { font-size:11px; } }
   </style>
 </head>
@@ -61,44 +59,44 @@
       <a class="brand" href="index.html"><img src="assets/bloxd-base-logo.svg" alt="BloxdBase logo"><span>BloxdBase</span></a>
       <div class="title"><span class="file-dot" aria-hidden="true"></span><strong>main.js</strong><span>— Bloxd.io JavaScript</span></div>
       <div class="actions">
-        <button class="btn" id="reset" type="button" title="Restore the starter example">Reset</button>
+        <button class="btn" id="reset" type="button">Reset</button>
         <button class="btn" id="download" type="button">Download</button>
         <button class="btn primary" id="check" type="button">Check code</button>
       </div>
     </header>
     <main class="workspace">
       <section class="editor-pane" aria-label="JavaScript editor">
-        <div class="tabbar"><div class="tab"><span aria-hidden="true">JS</span> main.js</div><span id="save-state">Saved in this browser</span></div>
-        <div id="editor"><div class="loading"><span><i class="spinner"></i>Loading editor and Bloxd.io types…</span></div></div>
+        <div class="tabbar"><div class="tab">JS &nbsp; main.js</div><span id="save-state">Saved in this browser</span></div>
+        <div id="editor"><div class="loading"><span><i class="spinner"></i>Loading editor…</span></div></div>
       </section>
       <aside class="sidebar" aria-label="Code diagnostics">
         <div class="side-head"><span>PROBLEMS</span><span id="problem-count" class="status-pill">Loading</span></div>
-        <div class="help"><strong>Bloxd.io code editor</strong><br>Write game callbacks using the Bloxd API. JavaScript and Bloxd API diagnostics appear here; hover underlined code for details. Code is checked, not run on this website.</div>
+        <div class="help"><strong>Bloxd.io code editor</strong><br>Write game callbacks using the Bloxd API. Monaco provides JavaScript and Bloxd API diagnostics when available. If it cannot load, a built-in editor and syntax checker will open instead. Code is checked, not run on this website.</div>
         <div id="problems" class="problems" aria-live="polite"><p class="empty">Starting the editor…</p></div>
       </aside>
     </main>
     <footer class="statusbar"><div class="status-left"><span id="diagnostic-status">Initializing…</span><span>JavaScript</span></div><div class="status-right"><span id="cursor-status">Ln 1, Col 1</span><span>UTF-8</span><span>BloxdBase</span></div></footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
   <script>
     (() => {
       'use strict';
       const STORAGE_KEY = 'bloxdbase-editor-code-v1';
-      const starterCode = `// @ts-check
+      const STARTER = `// @ts-check
 // Bloxd.io game code runs inside Bloxd, not in this browser editor.
 // This example welcomes each player when they join the lobby.
 onPlayerJoin = (playerId) => {
   api.sendMessage(playerId, "Welcome to the lobby!");
 };
 `;
-      const editorNode = document.getElementById('editor');
-      const problemsNode = document.getElementById('problems');
-      const countNode = document.getElementById('problem-count');
-      const diagnosticStatus = document.getElementById('diagnostic-status');
-      const saveState = document.getElementById('save-state');
-      const toastNode = document.getElementById('toast');
-      let editor;
+      const byId = (id) => document.getElementById(id);
+      const editorNode = byId('editor');
+      const problemsNode = byId('problems');
+      const countNode = byId('problem-count');
+      const diagnosticStatus = byId('diagnostic-status');
+      const toastNode = byId('toast');
+      let editor = null;
+      let fallback = null;
       let toastTimer;
 
       function showToast(message) {
@@ -107,142 +105,150 @@ onPlayerJoin = (playerId) => {
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastNode.classList.remove('show'), 2200);
       }
-
-      function renderProblems(markers) {
-        const errors = markers.filter(marker => marker.severity === monaco.MarkerSeverity.Error);
-        const warnings = markers.filter(marker => marker.severity === monaco.MarkerSeverity.Warning);
-        const total = errors.length + warnings.length;
-        countNode.textContent = total ? `${total} ${total === 1 ? 'issue' : 'issues'}` : 'No issues';
-        countNode.classList.toggle('errors', errors.length > 0);
-        diagnosticStatus.textContent = errors.length ? `${errors.length} error${errors.length === 1 ? '' : 's'}${warnings.length ? `, ${warnings.length} warning${warnings.length === 1 ? '' : 's'}` : ''}` : warnings.length ? `${warnings.length} warning${warnings.length === 1 ? '' : 's'}` : 'No problems detected';
-        diagnosticStatus.classList.toggle('status-good', errors.length === 0);
+      function showProblems(items, goodText) {
         problemsNode.replaceChildren();
-        if (!total) {
+        countNode.classList.toggle('errors', items.length > 0);
+        countNode.textContent = items.length ? `${items.length} ${items.length === 1 ? 'issue' : 'issues'}` : 'No issues';
+        diagnosticStatus.textContent = items.length ? `${items.length} syntax error${items.length === 1 ? '' : 's'}` : goodText;
+        diagnosticStatus.classList.toggle('status-good', items.length === 0);
+        if (!items.length) {
           const empty = document.createElement('p');
           empty.className = 'empty';
-          empty.textContent = 'No problems detected. Monaco checks JavaScript syntax and uses the Bloxd declarations loaded from this repository for type-aware editor feedback.';
+          empty.textContent = goodText;
           problemsNode.append(empty);
           return;
         }
-        markers.filter(marker => marker.severity === monaco.MarkerSeverity.Error || marker.severity === monaco.MarkerSeverity.Warning).forEach(marker => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'problem';
+        items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'problem';
           const title = document.createElement('span');
           title.className = 'problem-title';
-          title.textContent = marker.message;
-          const location = document.createElement('span');
-          location.className = 'problem-loc';
-          location.textContent = `${marker.severity === monaco.MarkerSeverity.Error ? 'Error' : 'Warning'} · Line ${marker.startLineNumber}, column ${marker.startColumn}`;
-          button.append(title, location);
-          button.addEventListener('click', () => {
-            editor.revealPositionInCenter({ lineNumber: marker.startLineNumber, column: marker.startColumn });
-            editor.setPosition({ lineNumber: marker.startLineNumber, column: marker.startColumn });
-            editor.focus();
-          });
-          problemsNode.append(button);
+          title.textContent = item.message;
+          const loc = document.createElement('span');
+          loc.className = 'problem-loc';
+          loc.textContent = item.location || 'JavaScript syntax error';
+          row.append(title, loc);
+          problemsNode.append(row);
         });
       }
-
-      async function loadBloxdTypes() {
-        const declarations = [
-          { path: 'node_modules/@bloxd/index.d.ts', uri: 'file:///node_modules/@bloxd/index.d.ts' },
-          { path: 'node_modules/@bloxd/globals.d.ts', uri: 'file:///node_modules/@bloxd/globals.d.ts' }
-        ];
-        const results = await Promise.all(declarations.map(async declaration => {
-          const response = await fetch(declaration.path);
-          if (!response.ok) throw new Error(`Could not load ${declaration.path} (HTTP ${response.status})`);
-          return { ...declaration, content: await response.text() };
+      function getCode() { return editor ? editor.getValue() : fallback ? fallback.value : STARTER; }
+      function updateMarkers() {
+        if (!editor || !window.monaco) return;
+        const model = editor.getModel();
+        const markers = monaco.editor.getModelMarkers({ resource: model.uri });
+        const issues = markers.filter(marker => marker.severity === monaco.MarkerSeverity.Error || marker.severity === monaco.MarkerSeverity.Warning).map(marker => ({
+          message: marker.message,
+          location: `${marker.severity === monaco.MarkerSeverity.Error ? 'Error' : 'Warning'} · Line ${marker.startLineNumber}, column ${marker.startColumn}`
         }));
-        results.forEach(declaration => monaco.languages.typescript.javascriptDefaults.addExtraLib(declaration.content, declaration.uri));
+        showProblems(issues, 'No problems detected. JavaScript and Bloxd declarations are loaded.');
       }
-
-      function failLoad(error) {
-        editorNode.innerHTML = '<div class="loading"><span>Editor could not be loaded. Check your connection and reload the page.</span></div>';
-        problemsNode.replaceChildren();
-        const message = document.createElement('p');
-        message.className = 'empty';
-        message.textContent = error instanceof Error ? error.message : 'The editor could not start.';
-        problemsNode.append(message);
-        countNode.textContent = 'Unavailable';
-        countNode.classList.add('errors');
-        diagnosticStatus.textContent = 'Editor unavailable';
-        diagnosticStatus.classList.remove('status-good');
+      function checkSyntax() {
+        if (editor) { updateMarkers(); showToast('Diagnostics refreshed.'); editor.focus(); return; }
+        if (!fallback) return;
+        try {
+          // Compile only: this parses the code but never executes user code.
+          new Function(fallback.value);
+          showProblems([], 'Syntax check passed. The code was not executed.');
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          showProblems([{ message, location: 'Syntax error · Check the highlighted parser message' }], 'Syntax check passed.');
+        }
       }
-
-      function startEditor() {
-        if (typeof require !== 'function') { failLoad(new Error('Monaco Editor could not be downloaded.')); return; }
+      function attachFallback(reason) {
+        editorNode.replaceChildren();
+        fallback = document.createElement('textarea');
+        fallback.className = 'fallback-editor';
+        fallback.setAttribute('aria-label', 'Bloxd.io JavaScript code editor');
+        fallback.spellcheck = false;
+        try { fallback.value = localStorage.getItem(STORAGE_KEY) ?? STARTER; } catch { fallback.value = STARTER; }
+        editorNode.append(fallback);
+        diagnosticStatus.textContent = 'Basic editor mode';
+        byId('save-state').textContent = 'Autosaved in this browser';
+        const notice = reason ? `Monaco could not start (${reason}). The built-in editor is ready; syntax checking is available.` : 'Built-in editor ready.';
+        showProblems([], notice);
+        fallback.addEventListener('input', () => {
+          try { localStorage.setItem(STORAGE_KEY, fallback.value); } catch { byId('save-state').textContent = 'Browser storage unavailable'; }
+          byId('cursor-status').textContent = `Ln ${fallback.value.slice(0, fallback.selectionStart).split('\n').length}, Col ${fallback.selectionStart - fallback.value.lastIndexOf('\n', fallback.selectionStart - 1)}`;
+        });
+        fallback.addEventListener('keydown', event => {
+          if (event.key === 'Tab') {
+            event.preventDefault();
+            const start = fallback.selectionStart;
+            const end = fallback.selectionEnd;
+            fallback.setRangeText('  ', start, end, 'end');
+            fallback.dispatchEvent(new Event('input'));
+          }
+          if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') checkSyntax();
+        });
+      }
+      function loadTypes() {
+        const declarations = [
+          ['node_modules/@bloxd/index.d.ts', 'file:///node_modules/@bloxd/index.d.ts'],
+          ['node_modules/@bloxd/globals.d.ts', 'file:///node_modules/@bloxd/globals.d.ts']
+        ];
+        return Promise.all(declarations.map(async ([path, uri]) => {
+          const response = await fetch(path);
+          if (!response.ok) throw new Error(`Could not load ${path} (${response.status})`);
+          monaco.languages.typescript.javascriptDefaults.addExtraLib(await response.text(), uri);
+        }));
+      }
+      function startMonaco() {
+        if (typeof require !== 'function') { attachFallback('Monaco loader unavailable'); return; }
         window.MonacoEnvironment = {
-          getWorkerUrl: function () {
+          getWorkerUrl: () => {
             const worker = `self.MonacoEnvironment={baseUrl:'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/'};importScripts('https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/base/worker/workerMain.js');`;
             return URL.createObjectURL(new Blob([worker], { type: 'text/javascript' }));
           }
         };
         require.config({ paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs' } });
-        require(['vs/editor/editor.main'], async function () {
+        require(['vs/editor/editor.main'], async () => {
           try {
-            await loadBloxdTypes();
+            await loadTypes();
             monaco.languages.typescript.javascriptDefaults.setDiagnosticsOptions({ noSyntaxValidation: false, noSemanticValidation: false, onlyVisible: false });
-            monaco.languages.typescript.javascriptDefaults.setCompilerOptions({ allowNonTsExtensions: true, checkJs: true, allowJs: true, target: monaco.languages.typescript.ScriptTarget.ES2020, module: monaco.languages.typescript.ModuleKind.None, strict: true, noEmit: true, typeRoots: ['file:///node_modules'] });
-            const storedCode = localStorage.getItem(STORAGE_KEY);
+            monaco.languages.typescript.javascriptDefaults.setCompilerOptions({ allowNonTsExtensions: true, checkJs: true, allowJs: true, target: monaco.languages.typescript.ScriptTarget.ES2020, module: monaco.languages.typescript.ModuleKind.None, strict: true, noEmit: true });
             editorNode.replaceChildren();
             editor = monaco.editor.create(editorNode, {
-              value: storedCode === null ? starterCode : storedCode,
-              language: 'javascript',
-              theme: 'vs-dark',
-              automaticLayout: true,
-              minimap: { enabled: false },
-              fontSize: 14,
-              lineNumbers: 'on',
-              roundedSelection: false,
-              scrollBeyondLastLine: false,
-              tabSize: 2,
-              insertSpaces: true,
-              wordWrap: 'on',
-              glyphMargin: true,
-              renderValidationDecorations: 'on',
-              suggest: { showWords: true },
-              quickSuggestions: true,
-              ariaLabel: 'Bloxd.io JavaScript code editor'
+              value: localStorage.getItem(STORAGE_KEY) ?? STARTER,
+              language: 'javascript', theme: 'vs-dark', automaticLayout: true,
+              minimap: { enabled: false }, fontSize: 14, lineNumbers: 'on',
+              scrollBeyondLastLine: false, tabSize: 2, insertSpaces: true,
+              wordWrap: 'on', glyphMargin: true, renderValidationDecorations: 'on',
+              quickSuggestions: true, ariaLabel: 'Bloxd.io JavaScript code editor'
             });
             editor.onDidChangeModelContent(() => {
-              localStorage.setItem(STORAGE_KEY, editor.getValue());
-              saveState.textContent = 'Saved in this browser';
+              try { localStorage.setItem(STORAGE_KEY, editor.getValue()); } catch {}
+              byId('save-state').textContent = 'Saved in this browser';
             });
-            editor.onDidChangeCursorPosition(event => {
-              document.getElementById('cursor-status').textContent = `Ln ${event.position.lineNumber}, Col ${event.position.column}`;
-            });
-            monaco.editor.onDidChangeMarkers(() => {
-              const model = editor.getModel();
-              if (model) renderProblems(monaco.editor.getModelMarkers({ resource: model.uri }));
-            });
-            renderProblems(monaco.editor.getModelMarkers({ resource: editor.getModel().uri }));
-            document.getElementById('check').addEventListener('click', () => {
-              renderProblems(monaco.editor.getModelMarkers({ resource: editor.getModel().uri }));
-              showToast('Diagnostics refreshed. Check any underlined code and the Problems panel.');
-              editor.focus();
-            });
-            document.getElementById('reset').addEventListener('click', () => {
-              if (!window.confirm('Replace your current editor contents with the starter example?')) return;
-              editor.setValue(starterCode);
-              localStorage.removeItem(STORAGE_KEY);
-              showToast('Starter example restored.');
-              editor.focus();
-            });
-            document.getElementById('download').addEventListener('click', () => {
-              const blob = new Blob([editor.getValue()], { type: 'text/javascript;charset=utf-8' });
-              const link = document.createElement('a');
-              link.href = URL.createObjectURL(blob);
-              link.download = 'bloxd-game-code.js';
-              link.click();
-              URL.revokeObjectURL(link.href);
-              showToast('Downloaded bloxd-game-code.js');
-            });
-            editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => document.getElementById('check').click());
-          } catch (error) { failLoad(error); }
-        }, failLoad);
+            editor.onDidChangeCursorPosition(event => { byId('cursor-status').textContent = `Ln ${event.position.lineNumber}, Col ${event.position.column}`; });
+            monaco.editor.onDidChangeMarkers(updateMarkers);
+            updateMarkers();
+            byId('check').addEventListener('click', checkSyntax);
+            if (editor.addCommand) editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, checkSyntax);
+          } catch (error) { attachFallback(error instanceof Error ? error.message : String(error)); }
+        }, () => attachFallback('Monaco editor files could not be downloaded'));
       }
-      startEditor();
+      byId('check').addEventListener('click', checkSyntax);
+      byId('reset').addEventListener('click', () => {
+        if (!window.confirm('Replace your current editor contents with the starter example?')) return;
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        if (editor) editor.setValue(STARTER);
+        if (fallback) { fallback.value = STARTER; fallback.dispatchEvent(new Event('input')); }
+        showToast('Starter example restored.');
+      });
+      byId('download').addEventListener('click', () => {
+        const url = URL.createObjectURL(new Blob([getCode()], { type: 'text/javascript;charset=utf-8' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'bloxd-game-code.js';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Downloaded bloxd-game-code.js');
+      });
+      const loader = document.createElement('script');
+      loader.src = 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js';
+      loader.onload = startMonaco;
+      loader.onerror = () => attachFallback('Monaco CDN is unreachable');
+      document.head.append(loader);
     })();
   </script>
 </body>
