@@ -2,7 +2,7 @@ import { logoMark } from './voxel';
 import { TOOLS } from '../data';
 
 const NAV = [
-  { path: '/', label: 'Nexus' },
+  { path: '/', label: 'Home' },
   { path: '/forge', label: 'Forge' },
   { path: '/plinth', label: 'Plinth' },
   { path: '/registry', label: 'Registry' },
@@ -30,10 +30,12 @@ export function mountHeader(root: HTMLElement) {
       </nav>
 
       <div class="header__actions">
-        <a class="btn btn--ghost btn--sm" href="${TOOLS.blocks.home}" target="_blank" rel="noopener">
+        <a class="btn btn--ghost btn--sm" href="${TOOLS.blocks.home}" target="_blank" rel="noopener noreferrer">
           BloxdBlocks <span aria-hidden="true">↗</span>
         </a>
-        <a class="btn btn--primary btn--sm" href="/forge" data-link>Launch Forge</a>
+        <a class="btn btn--primary btn--sm" href="https://christynege4-creator.github.io/BloxdBuilder" target="_blank" rel="noopener noreferrer">
+          BloxdBuilder <span aria-hidden="true">↗</span>
+        </a>
       </div>
     </div>
   `;
