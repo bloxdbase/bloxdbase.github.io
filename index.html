@@ -1,51 +1,28 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101527">
-  <meta name="description" content="BloxdBase projects and tools for Bloxd.io creators.">
-  <title>BloxdBase — Projects &amp; Tools</title>
-  <link rel="icon" type="image/svg+xml" href="assets/bloxd-base-logo.svg">
-  <link rel="stylesheet" href="index.css">
-</head>
-<body>
-  <main class="page">
-    <header class="hero">
-      <a class="brand" href="index.html" aria-label="BloxdBase home">
-        <img src="assets/bloxd-base-logo.svg" alt="" width="56" height="56">
-        <span>BloxdBase</span>
-      </a>
-      <p class="eyebrow">MY CORNER OF THE INTERNET</p>
-      <h1>Welcome to <span>BloxdBase</span>.</h1>
-      <p class="intro">Discover my projects, experiment with Bloxd.io code, and follow along as I build.</p>
-      <a class="editor-cta" href="code-editor">Open the Bloxd.io code editor <span aria-hidden="true">↗</span></a>
-    </header>
-
-    <section class="projects" aria-labelledby="projects-title">
-      <div class="section-heading">
-        <p class="eyebrow">WHAT I'M WORKING ON</p>
-        <h2 id="projects-title">My projects</h2>
-      </div>
-      <div class="project-grid">
-        <article class="project-card">
-          <div class="project-icon" aria-hidden="true">🧱</div>
-          <p class="project-label">PROJECT 01</p>
-          <h3>BloxdBlox</h3>
-          <p class="project-description">Visit the BloxdBlox project repository on GitHub.</p>
-          <a class="project-link" href="https://github.com/christynege4-creator/BloxdBlox" target="_blank" rel="noopener noreferrer">View BloxdBlox <span aria-hidden="true">↗</span></a>
-        </article>
-        <article class="project-card">
-          <div class="project-icon" aria-hidden="true">🛠️</div>
-          <p class="project-label">PROJECT 02</p>
-          <h3>BloxdBuilder</h3>
-          <p class="project-description">Visit the BloxdBuilder project repository on GitHub.</p>
-          <a class="project-link" href="https://github.com/christynege4-creator/BloxdBuilder" target="_blank" rel="noopener noreferrer">View BloxdBuilder <span aria-hidden="true">↗</span></a>
-        </article>
-      </div>
-    </section>
-
-    <footer><p>Made for creators by <a href="https://github.com/christynege4-creator">BloxdBase</a></p></footer>
-  </main>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BloxdBase — Bloxd.io Creator Command Center</title>
+    <meta
+      name="description"
+      content="BloxdBase is the command center for Bloxd.io creators. Script worlds with BloxdBlocks, build them with BloxdBuilder, and index every resource in one registry."
+    />
+    <meta name="theme-color" content="#0A0B10" />
+    <link rel="icon" type="image/png" href="/assets/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="scan-beam" aria-hidden="true"></div>
+    <header id="site-header" class="site-header"></header>
+    <main id="app" tabindex="-1"></main>
+    <footer id="site-footer" class="site-footer"></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="src/main.ts"></script>
+  </body>
 </html>
