@@ -1,8 +1,46 @@
-# BloxdBase Homepage Log
+# BloxdBase Log
 
 Running build log for **BloxdBase** — the Bloxd.io creator command center.
 Newest entries first. Each entry records what changed on the web surface and how it was
 checked, so the next session knows where the seams are.
+
+---
+
+## 2026-12-03 · hash routes + Font Awesome
+
+- Routing moved into the URL hash: `#/forge`, `#/registry?type=logic`. Every internal link
+  is a `#/…` href, navigation is driven by `hashchange`, and back/forward work natively, so
+  deep links now survive GitHub Pages (which cannot rewrite unknown paths to `index.html`).
+  A path-style `/forge` still resolves where the host serves `index.html` for it.
+- Font Awesome 6 (CDN) added: nav tab icons, header actions, footer external nodes, card
+  CTAs, registry actions and the Plinth deploy button. Nav icons hide at the mobile
+  breakpoint so the tabs stay readable.
+- **Checked:** a cold load with no hash renders Nexus; the Forge tab click lands on
+  `#/forge` with the workbench; the `#/registry?type=structure` deep link renders 02 of 12
+  rows with Structure active; browser back returns to `#/forge`; icons render at ~11px with
+  the Font Awesome face resolved; no console errors, no failed requests, no horizontal
+  overflow.
+
+---
+
+## 2026-12-03 · single-file build
+
+**Status:** the website is now one file — `index.html`.
+
+- Inlined the stylesheets (`index.css` + `src/styles/pages.css`) into a single `<style>`
+  block, and the TypeScript modules into a single plain `<script>`, so the page needs no
+  compile step and a static host serves it as-is.
+- `src/` and `index.css` are gone; the modular versions remain in git history
+  (commit `1f20f0e`). Content now lives in the data block at the top of the script.
+- Favicon now uses a relative path (`assets/favicon.png`) so the file also works from a
+  subdirectory, not only a domain root.
+- **Checked:** all four routes render from the single file; nav switching, the Plinth layer
+  toggle (terrain off → "INVALID · ENABLE TERRAIN + STRUCTURES", back on → deploy ready),
+  Registry search (`builder` → 05 of 12) and the Structure filter (02 of 12) behave as
+  before. No console errors, no failed requests.
+- **Caveat:** the router still uses the history API with root-absolute paths, so a deep
+  link such as `/forge` needs a host that falls back to `index.html` (the sandbox dev
+  server does). Static hosts serve `/forge` as a 404 — enter at `/` and navigate from there.
 
 ---
 
@@ -55,8 +93,8 @@ checked, so the next session knows where the seams are.
 - Clipboard writes only succeed from a real click in a focused tab; the headless
   verification browser has no focus, so the terminal prints the snippet to the console and
   the toast reports the fallback. This is expected, not a bug.
-- All external destinations are in `src/data.ts` — the only file to touch when a tool
-  moves.
+- All external destinations are in the `TOOLS` / `RESOURCES` data block at the top of
+  `index.html` — the only place to touch when a tool moves.
 - No `package.json` in the repo: the dev server is plain `npx vite`. Adding one is safe;
   keep Vite ≥ 6.1 so the platform's `__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS` still applies.
 
