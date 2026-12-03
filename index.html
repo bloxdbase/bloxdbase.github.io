@@ -3065,13 +3065,13 @@ function logoMark(className = "brand__mark") {
 }
 const TOOLS = {
   blocks: {
-    url: "https://bloxdbase.github.io/BloxdBlox/bloxdcodetool",
+    url: "https://bloxdbase.github.io/BloxdBlox/bloxdcodetool.html",
     home: "https://bloxdbase.github.io/BloxdBlox/",
     docs: "https://bloxdbase/BloxdBlox/docs/docs.html",
     download: "https://bloxdbase.github.io/BloxdBlox/download.html"
   },
   builder: {
-    url: "https://bloxdbase.github.io/"
+    url: "https://bloxdbase.github.io/BloxdBuilder"
   },
   bloxd: {
     url: "https://bloxd.io"
@@ -3411,14 +3411,14 @@ const EXTERNAL = [
   { label: "BloxdBlocks docs", href: TOOLS.blocks.docs },
   { label: "BloxdBuilder", href: TOOLS.builder.url },
   { label: "Bloxd.io", href: TOOLS.bloxd.url },
-  { label: "Creator GitHub", href: "https://github.com/christynege4-creator" },
-  { label: "Community Discord", href: "https://discord.gg/S4mRRsERD" }
+  { label: "Creator GitHub", href: "https://github.com/bloxdbase" },
+  { label: "Community Discord", href: "https://dc.gg/bloxdbase" }
 ];
 function mountFooter(root) {
   root.innerHTML = `
     <div class="shell footer__grid">
       <div class="footer__col footer__col--brand">
-        <a class="brand" href="#/" data-link aria-label="BloxdBase home">
+        <a class="brand" href="/" data-link aria-label="BloxdBase home">
           ${logoMark()}
           <span class="brand__text">
             <strong>BloxdBase</strong>
@@ -3658,8 +3658,8 @@ function renderHome(mount) {
   ).join("")}
           </div>
           <div class="nexus__actions">
-            <a class="btn btn--primary" href="#/forge" data-link>Launch Forge</a>
-            <a class="btn btn--ghost" href="#/registry" data-link>Registry</a>
+            <a class="btn btn--primary" href="/forge" data-link>Launch Forge</a>
+            <a class="btn btn--ghost" href="/registry" data-link>Registry</a>
           </div>
           <span class="nexus__foot">SYNC 0.4s · 2 ENGINES ONLINE</span>
         </div>
@@ -3844,7 +3844,7 @@ function renderForge(mount) {
         <section class="frame" aria-label="BloxdBlocks workspace">
           <div class="frame__bar">
             <span class="frame__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="frame__url">christynege4-creator.github.io/BloxdBlox/bloxdcodetool</span>
+            <span class="frame__url">bloxdbase.github.io/BloxdBlox/bloxdcodetool.html</span>
             <a class="frame__open" href="${TOOLS.blocks.url}" target="_blank" rel="noopener" aria-label="Open BloxdBlocks in a new tab">↗</a>
           </div>
           <div class="frame__viewport">
