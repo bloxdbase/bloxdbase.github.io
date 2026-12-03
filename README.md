@@ -4,8 +4,9 @@ The creator command center for [Bloxd.io](https://bloxd.io) — one station that
 **BloxdBlocks** logic engine and the **BloxdBuilder** world studio into a single terminal,
 with every related resource indexed in one registry.
 
-Built with Vite + TypeScript and a small vanilla DOM component layer. No framework, no
-runtime dependencies, no backend.
+The whole site is a single, self-contained **`index.html`** — markup, styles and scripts
+inline. No framework, no build step, no runtime dependencies, no backend: the file can be
+served as-is by any static host (GitHub Pages included).
 
 ---
 
@@ -29,8 +30,8 @@ Unknown paths render a "Signal lost" 404 inside the shell. All routing is client
 | BloxdBlocks docs / download / home | `.../bloxdblocks2/{docs/docs,download,}` | Registry + header/footer links |
 | BloxdBuilder | `https://christynege4-creator.github.io/`                                   | `/plinth` hand-off links    |
 
-Every external URL lives in one place: [`src/data.ts`](src/data.ts). Nothing else in the
-codebase hardcodes a destination.
+Every external URL lives in one place: the `TOOLS` and `RESOURCES` objects in `index.html`.
+Nothing else hardcodes a destination.
 
 > The Plinth does not frame BloxdBuilder: that URL currently serves an empty document, so
 > the view renders its own isometric stage and hands off through "Open BloxdBuilder" /
@@ -39,19 +40,18 @@ codebase hardcodes a destination.
 
 ## Running it
 
-The project ships without a `package.json` — Vite is the only requirement.
+There is nothing to install or compile — serve the folder:
 
 ```bash
-# any machine with Node 20+
-npx vite --host 0.0.0.0 --port 5173
+npx vite --port 5173      # or: python3 -m http.server 5173
 ```
 
 Open <http://localhost:5173>.
 
-In the Base44 sandbox the app is served by Docker Compose on **host port 3000**, from a
-`node:22-alpine` image with the repository bind-mounted and Vite running in dev mode, so
-edits hot-reload with no rebuild. See the environment setup notes for the Compose file,
-healthcheck and preview-host configuration.
+In the Base44 sandbox the same file is served by Docker Compose on **host port 3000**,
+from a `node:22-alpine` image with the repository bind-mounted and Vite in dev mode, so
+edits to `index.html` hot-reload with no rebuild. See the environment setup notes for the
+Compose file, healthcheck and preview-host configuration.
 
 ### Preview hosts
 
@@ -62,27 +62,28 @@ variable so the preview keeps working.
 
 ## Project layout
 
-```
-index.html              app shell — header, <main id="app">, footer, toast, scan beam
-index.css               design system: tokens, layout, header/footer, hero, cards
-src/main.ts             entry point: mounts chrome, registers routes, starts the router
-src/router.ts           history-API router with data-link interception and popstate
-src/data.ts             all content: tool URLs, logic nodes, commands, resources, drops
-src/pages/              nexus (home), forge, plinth, registry
-src/components/         header, footer, toast/clipboard, effects, counters, voxel art, iso stage
-src/styles/pages.css    page-level layouts (workbench, studio, registry matrix)
-assets/                 logo + favicon (served from /assets)
-```
+Everything lives in `index.html`, in this order:
 
-Content is data-driven: to add a registry entry, a logic node or a featured drop, edit
-`src/data.ts` and the views pick it up.
+| Block | What it holds |
+| --- | --- |
+| `<head>` + `<style>` | design tokens, layout, header/footer, hero and cards, then the page styles (workbench, studio, registry matrix) and the responsive rules |
+| `<body>` markup | scan beam, `#site-header`, `<main id="app">`, `#site-footer`, toast |
+| `<script>` — data | `TOOLS` (external URLs), `LOGIC_NODES`, `TERMINAL_COMMANDS`, `RESOURCES`, `FEATURED_DROPS`, `CATEGORIES`, `LAYERS`, `HERO_STATS` |
+| `<script>` — components | header + nav indicator, footer blueprint tree, toast/clipboard, scroll beam & reveal, counters, voxel artwork, isometric stage |
+| `<script>` — pages | `renderHome`, `renderForge`, `renderPlinth`, `renderRegistry` |
+| `<script>` — boot | `createRouter` (history API, `data-link` interception, popstate) and the route table |
+
+`assets/` holds the logo and favicon, referenced relatively so the file works from any path.
+
+Content is data-driven: to add a registry entry, a logic node or a featured drop, edit the
+data block at the top of the `<script>` and the views pick it up.
 
 ## Design system
 
 "Structural Synapse" / Obsidian Blueprint — a dark charcoal base (`#0A0B10`) with teal and
 orange accents, Space Grotesk for display/UI and JetBrains Mono for readouts, hairline
-grid overlays and a single scan beam. Tokens live at the top of `index.css`; both fonts
-load from Google Fonts and degrade to system fonts when blocked.
+grid overlays and a single scan beam. Tokens live at the top of the `<style>` block; both
+fonts load from Google Fonts and degrade to system fonts when blocked.
 
 ## Behaviour notes
 
