@@ -6,6 +6,23 @@ checked, so the next session knows where the seams are.
 
 ---
 
+## 2026-12-03 · hash routes + Font Awesome
+
+- Routing moved into the URL hash: `#/forge`, `#/registry?type=logic`. Every internal link
+  is a `#/…` href, navigation is driven by `hashchange`, and back/forward work natively, so
+  deep links now survive GitHub Pages (which cannot rewrite unknown paths to `index.html`).
+  A path-style `/forge` still resolves where the host serves `index.html` for it.
+- Font Awesome 6 (CDN) added: nav tab icons, header actions, footer external nodes, card
+  CTAs, registry actions and the Plinth deploy button. Nav icons hide at the mobile
+  breakpoint so the tabs stay readable.
+- **Checked:** a cold load with no hash renders Nexus; the Forge tab click lands on
+  `#/forge` with the workbench; the `#/registry?type=structure` deep link renders 02 of 12
+  rows with Structure active; browser back returns to `#/forge`; icons render at ~11px with
+  the Font Awesome face resolved; no console errors, no failed requests, no horizontal
+  overflow.
+
+---
+
 ## 2026-12-03 · single-file build
 
 **Status:** the website is now one file — `index.html`.

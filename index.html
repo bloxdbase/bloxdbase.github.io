@@ -16,6 +16,11 @@
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
       rel="stylesheet"
     />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+      referrerpolicy="no-referrer"
+    />
     <style>
 /* ============================================================
    BLOXDBASE — STRUCTURAL SYNAPSE
@@ -451,6 +456,22 @@ a {
 
 .nav__link.is-active {
   color: var(--ghost);
+}
+
+.nav__link i {
+  margin-right: 7px;
+  font-size: 0.78em;
+  opacity: 0.7;
+}
+
+.btn i,
+.link-arrow i,
+.footer__links i,
+.row__action i,
+.card__cta i,
+.deploy__label i {
+  margin-left: 6px;
+  font-size: 0.9em;
 }
 
 .header__actions {
@@ -1533,6 +1554,10 @@ a {
     flex: 1;
     text-align: center;
     padding: 9px 10px;
+  }
+
+  .nav__link i {
+    display: none;
   }
 
   .nav__link.is-active {
@@ -3315,15 +3340,15 @@ const HERO_STATS = [
   { label: "Nodes wired", value: 96300 }
 ];
 const NAV = [
-  { path: "/", label: "Nexus" },
-  { path: "/forge", label: "Forge" },
-  { path: "/plinth", label: "Plinth" },
-  { path: "/registry", label: "Registry" }
+  { path: "/", label: "Nexus", icon: "fa-satellite-dish" },
+  { path: "/forge", label: "Forge", icon: "fa-code" },
+  { path: "/plinth", label: "Plinth", icon: "fa-cubes" },
+  { path: "/registry", label: "Registry", icon: "fa-table-list" }
 ];
 function mountHeader(root) {
   root.innerHTML = `
     <div class="shell site-header__shell">
-      <a class="brand" href="/" data-link aria-label="BloxdBase home">
+      <a class="brand" href="#/" data-link aria-label="BloxdBase home">
         ${logoMark()}
         <span class="brand__text">
           <strong>BloxdBase</strong>
@@ -3335,16 +3360,16 @@ function mountHeader(root) {
         <div class="nav__track">
           <span class="nav__indicator" aria-hidden="true"></span>
           ${NAV.map(
-    (item) => `<a class="nav__link" href="${item.path}" data-link data-nav="${item.path}">${item.label}</a>`
+    (item) => `<a class="nav__link" href="#${item.path}" data-link data-nav="${item.path}"><i class="fa-solid ${item.icon}" aria-hidden="true"></i>${item.label}</a>`
   ).join("")}
         </div>
       </nav>
 
       <div class="header__actions">
         <a class="btn btn--ghost btn--sm" href="${TOOLS.blocks.home}" target="_blank" rel="noopener">
-          BloxdBlocks <span aria-hidden="true">↗</span>
+          BloxdBlocks <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
         </a>
-        <a class="btn btn--primary btn--sm" href="/forge" data-link>Launch Forge</a>
+        <a class="btn btn--primary btn--sm" href="#/forge" data-link>Launch Forge <i class="fa-solid fa-bolt" aria-hidden="true"></i></a>
       </div>
     </div>
   `;
@@ -3364,7 +3389,7 @@ function mountHeader(root) {
     paint();
     requestAnimationFrame(paint);
   };
-  setActive(location.pathname);
+  setActive(location.hash.replace(/^#/, "").split("?")[0] || "/");
   window.addEventListener("resize", paint);
   document.addEventListener("route:change", (event) => {
     setActive(event.detail.path);
@@ -3393,7 +3418,7 @@ function mountFooter(root) {
   root.innerHTML = `
     <div class="shell footer__grid">
       <div class="footer__col footer__col--brand">
-        <a class="brand" href="/" data-link aria-label="BloxdBase home">
+        <a class="brand" href="#/" data-link aria-label="BloxdBase home">
           ${logoMark()}
           <span class="brand__text">
             <strong>BloxdBase</strong>
@@ -3414,7 +3439,7 @@ function mountFooter(root) {
     (row) => `
             <div class="tree__row" style="--indent:${row.indent ?? 0}">
               <span class="tree__glyph" aria-hidden="true">${row.glyph}</span>
-              <a class="tree__link" href="${row.href}" data-link>${row.label}</a>
+              <a class="tree__link" href="#${row.href}" data-link>${row.label}</a>
               <em class="tree__desc">${row.desc}</em>
             </div>`
   ).join("")}
@@ -3425,7 +3450,7 @@ function mountFooter(root) {
         <span class="footer__label">External nodes</span>
         <ul class="footer__links">
           ${EXTERNAL.map(
-    (item) => `<li><a href="${item.href}" target="_blank" rel="noopener">${item.label} <span aria-hidden="true">↗</span></a></li>`
+    (item) => `<li><a href="${item.href}" target="_blank" rel="noopener">${item.label} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></li>`
   ).join("")}
         </ul>
         <div class="footer__readout">
@@ -3500,42 +3525,35 @@ function createRouter(routes, fallback) {
     const pathname = url.split("?")[0];
     return routes.find((route) => route.path === pathname) ?? fallback;
   };
-  const render = (url, push) => {
+  // Routes live in the hash (#/forge) so the site works on a static host such as
+  // GitHub Pages, which has no rewrite-to-index fallback. A path-style deep link
+  // (/forge) is still honoured when the host does serve index.html for it.
+  const currentUrl = () => {
+    const hash = location.hash.replace(/^#/, "");
+    if (hash) return hash;
+    return routes.some((route) => route.path === location.pathname) ? location.pathname : "/";
+  };
+  const render = (url) => {
     const mount = document.getElementById("app");
     if (!mount) return;
     const route = resolve(url);
     mount.innerHTML = "";
     route.render(mount);
     document.title = route.title;
-    if (push) history.pushState({}, "", url);
     window.scrollTo(0, 0);
     document.dispatchEvent(
       new CustomEvent("route:change", { detail: { path: url.split("?")[0] } })
     );
   };
-  const onDocumentClick = (event) => {
-    if (event.defaultPrevented) return;
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-    const target = event.target;
-    const link = target == null ? void 0 : target.closest("a[data-link]");
-    if (!link) return;
-    const url = new URL(link.href, location.origin);
-    if (url.origin !== location.origin) return;
-    event.preventDefault();
-    render(url.pathname + url.search, true);
-  };
   return {
     init() {
-      document.addEventListener("click", onDocumentClick);
-      window.addEventListener("popstate", () => render(location.pathname + location.search, false));
+      window.addEventListener("hashchange", () => render(currentUrl()));
     },
     start() {
-      render(location.pathname + location.search, false);
+      render(currentUrl());
     },
     go(path) {
-      render(path, true);
+      location.hash = path;
     }
   };
 }
@@ -3585,7 +3603,7 @@ function featuredCard(drop) {
         <p class="card__copy">${drop.copy}</p>
         <div class="card__meta"><span>by ${drop.author}</span><span>${drop.saves}</span></div>
       </div>
-      <span class="card__cta">Get access <span aria-hidden="true">↗</span></span>
+      <span class="card__cta">Get access <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span>
     </a>
   `;
 }
@@ -3613,7 +3631,7 @@ function renderHome(mount) {
         <div class="gate__glow gate__glow--logic" aria-hidden="true"></div>
         <div class="gate__glow gate__glow--build" aria-hidden="true"></div>
 
-        <a class="gate__side gate__side--logic" href="/forge" data-link data-side="logic">
+        <a class="gate__side gate__side--logic" href="#/forge" data-link data-side="logic">
           <span class="side__index">01 / logic engine</span>
           <h2 class="side__title">Bloxd<span>Blocks</span></h2>
           <p class="side__copy">
@@ -3640,13 +3658,13 @@ function renderHome(mount) {
   ).join("")}
           </div>
           <div class="nexus__actions">
-            <a class="btn btn--primary" href="/forge" data-link>Launch Forge</a>
-            <a class="btn btn--ghost" href="/registry" data-link>Registry</a>
+            <a class="btn btn--primary" href="#/forge" data-link>Launch Forge</a>
+            <a class="btn btn--ghost" href="#/registry" data-link>Registry</a>
           </div>
           <span class="nexus__foot">SYNC 0.4s · 2 ENGINES ONLINE</span>
         </div>
 
-        <a class="gate__side gate__side--build" href="/plinth" data-link data-side="build">
+        <a class="gate__side gate__side--build" href="#/plinth" data-link data-side="build">
           <span class="side__index">02 / structure engine</span>
           <h2 class="side__title">Bloxd<span>Builder</span></h2>
           <p class="side__copy">
@@ -3682,7 +3700,7 @@ function renderHome(mount) {
           <span class="eyebrow">Featured content</span>
           <h2 class="section__title">Drops from the grid</h2>
         </div>
-        <a class="link-arrow" href="/registry?type=asset" data-link>View registry <span aria-hidden="true">→</span></a>
+        <a class="link-arrow" href="#/registry?type=asset" data-link>View registry <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </div>
       <div class="cards">
         ${FEATURED_DROPS.map(featuredCard).join("")}
@@ -3697,7 +3715,7 @@ function renderHome(mount) {
       <div class="categories">
         ${CATEGORIES.map(
     (category, index) => `
-          <a class="cat" href="/registry?type=${category.type}" data-link>
+          <a class="cat" href="#/registry?type=${category.type}" data-link>
             <span class="cat__index">0${index + 1}</span>
             <span class="cat__name">${category.name}</span>
             <span class="cat__note">${category.note}</span>
@@ -3720,7 +3738,7 @@ function renderHome(mount) {
           <a class="btn btn--primary" href="${TOOLS.blocks.url}" target="_blank" rel="noopener">
             Open BloxdBlocks <span aria-hidden="true">↗</span>
           </a>
-          <a class="btn btn--ghost" href="/plinth" data-link>Open BloxdBuilder</a>
+          <a class="btn btn--ghost" href="#/plinth" data-link>Open BloxdBuilder</a>
         </div>
       </div>
     </section>
@@ -4070,7 +4088,7 @@ function renderPlinth(mount) {
           </div>
 
           <a class="deploy" data-deploy href="${TOOLS.builder.url}" target="_blank" rel="noopener">
-            <span class="deploy__label">Deploy to Bloxd</span>
+            <span class="deploy__label">Deploy to Bloxd <i class="fa-solid fa-rocket" aria-hidden="true"></i></span>
             <span class="deploy__meta">export · .bb build</span>
           </a>
         </div>
@@ -4129,7 +4147,7 @@ const FILTERS = [
   { id: "core", label: "Core" }
 ];
 function renderRegistry(mount) {
-  const initial = new URLSearchParams(location.search).get("type") ?? "all";
+  const initial = new URLSearchParams(location.hash.split("?")[1] ?? "").get("type") ?? "all";
   const validInitial = FILTERS.some((filter2) => filter2.id === initial) ? initial : "all";
   mount.innerHTML = `
     <section class="page page--registry">
@@ -4182,7 +4200,7 @@ function renderRegistry(mount) {
     return `
               <a
                 class="row"
-                href="${resource.url}"
+                href="${external ? resource.url : "#" + resource.url}"
                 ${external ? 'target="_blank" rel="noopener"' : "data-link"}
                 data-row
                 data-type="${resource.type}"
@@ -4194,7 +4212,7 @@ function renderRegistry(mount) {
                 </span>
                 <span class="row__type"><i class="type-dot type-dot--${resource.type}"></i>${resource.type}</span>
                 <span class="row__source">${resource.source}</span>
-                <span class="row__action">${external ? "Open ↗" : "Enter →"}</span>
+                <span class="row__action">${external ? 'Open <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>' : 'Enter <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>'}</span>
               </a>`;
   }).join("")}
           </div>
@@ -4251,8 +4269,8 @@ function renderNotFound(mount) {
       <h1 class="page__title">404 / No node at this address</h1>
       <p class="page__lede">The grid has no record of this route. Re-enter through the nexus.</p>
       <div class="cta__actions">
-        <a class="btn btn--primary" href="/" data-link>Return to Nexus</a>
-        <a class="btn btn--ghost" href="/registry" data-link>Open Registry</a>
+        <a class="btn btn--primary" href="#/" data-link>Return to Nexus</a>
+        <a class="btn btn--ghost" href="#/registry" data-link>Open Registry</a>
       </div>
     </section>
   `;

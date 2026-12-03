@@ -12,21 +12,24 @@ served as-is by any static host (GitHub Pages included).
 
 ## The four views
 
-| Route       | View                 | What it does                                                                                                      |
-| ----------- | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `/`         | **Nexus**            | Landing station: hero readouts, live counters, category matrix, featured drops.                                    |
-| `/forge`    | **The Logic Forge**  | Three-pane workbench: logic node rail, the live BloxdBlocks editor embedded in an iframe, and a command terminal.  |
-| `/plinth`   | **Architect's Plinth** | Isometric construction stage with a five-layer stack, blueprint/render toggle and a validated deploy hand-off.   |
-| `/registry` | **The Global Registry** | Searchable, filterable index of every external node (logic, structure, asset, core).                            |
+| Route          | View                 | What it does                                                                                                      |
+| -------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `#/`           | **Nexus**            | Landing station: hero readouts, live counters, category matrix, featured drops.                                    |
+| `#/forge`      | **The Logic Forge**  | Three-pane workbench: logic node rail, the live BloxdBlocks editor embedded in an iframe, and a command terminal.  |
+| `#/plinth`     | **Architect's Plinth** | Isometric construction stage with a five-layer stack, blueprint/render toggle and a validated deploy hand-off.   |
+| `#/registry`   | **The Global Registry** | Searchable, filterable index of every external node (logic, structure, asset, core).                            |
 
-Unknown paths render a "Signal lost" 404 inside the shell. All routing is client-side
-(`history.pushState`), so deep links work without a server rewrite.
+Routes live in the URL hash, so every deep link — `#/forge`, `#/registry?type=logic` — is a
+real, shareable URL that works on any static host (GitHub Pages project sites included) and
+even when the file is opened locally, with no server rewrite. Unknown hashes render a
+"Signal lost" 404 inside the shell. A path-style link (`/forge`) is still honoured when the
+host serves `index.html` for it, which the sandbox dev server does.
 
 ## Connected tools
 
 | Tool         | URL                                                                        | Where it appears            |
 | ------------ | -------------------------------------------------------------------------- | --------------------------- |
-| BloxdBlocks  | `https://christynege4-creator.github.io/bloxdblocks2/bloxdcodetool.html`    | Embedded on `/forge`        |
+| BloxdBlocks  | `https://christynege4-creator.github.io/bloxdblocks2/bloxdcodetool.html`    | Embedded on `#/forge`       |
 | BloxdBlocks docs / download / home | `.../bloxdblocks2/{docs/docs,download,}` | Registry + header/footer links |
 | BloxdBuilder | `https://christynege4-creator.github.io/`                                   | `/plinth` hand-off links    |
 
@@ -71,7 +74,7 @@ Everything lives in `index.html`, in this order:
 | `<script>` — data | `TOOLS` (external URLs), `LOGIC_NODES`, `TERMINAL_COMMANDS`, `RESOURCES`, `FEATURED_DROPS`, `CATEGORIES`, `LAYERS`, `HERO_STATS` |
 | `<script>` — components | header + nav indicator, footer blueprint tree, toast/clipboard, scroll beam & reveal, counters, voxel artwork, isometric stage |
 | `<script>` — pages | `renderHome`, `renderForge`, `renderPlinth`, `renderRegistry` |
-| `<script>` — boot | `createRouter` (history API, `data-link` interception, popstate) and the route table |
+| `<script>` — boot | `createRouter` (hash routes, `hashchange`), the route table and the 404 view |
 
 `assets/` holds the logo and favicon, referenced relatively so the file works from any path.
 
@@ -83,7 +86,9 @@ data block at the top of the `<script>` and the views pick it up.
 "Structural Synapse" / Obsidian Blueprint — a dark charcoal base (`#0A0B10`) with teal and
 orange accents, Space Grotesk for display/UI and JetBrains Mono for readouts, hairline
 grid overlays and a single scan beam. Tokens live at the top of the `<style>` block; both
-fonts load from Google Fonts and degrade to system fonts when blocked.
+fonts load from Google Fonts and degrade to system fonts when blocked. Icons are Font
+Awesome 6 (CDN): nav tabs, header actions, footer nodes, registry actions and the Plinth
+deploy button. Nav icons are hidden on narrow screens.
 
 ## Behaviour notes
 
