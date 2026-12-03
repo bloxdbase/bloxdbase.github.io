@@ -29,9 +29,9 @@ host serves `index.html` for it, which the sandbox dev server does.
 
 | Tool         | URL                                                                        | Where it appears            |
 | ------------ | -------------------------------------------------------------------------- | --------------------------- |
-| BloxdBlocks  | `https://christynege4-creator.github.io/BloxdBlox/bloxdcodetool`            | Embedded on `#/forge`       |
+| BloxdBlocks  | `https://bloxdbase.github.io/BloxdBlox/bloxdcodetool`            | Embedded on `#/forge`       |
 | BloxdBlocks docs / download / home | `.../BloxdBlox/{docs/docs.html,download.html,}` | Registry + header/footer links |
-| BloxdBuilder | `https://christynege4-creator.github.io/`                                   | `/plinth` hand-off links    |
+| BloxdBuilder | `https://bloxdbase.github.io/`                                   | `/plinth` hand-off links    |
 
 Every external URL lives in one place: the `TOOLS` and `RESOURCES` objects in `index.html`.
 Nothing else hardcodes a destination.
