@@ -6,6 +6,17 @@ checked, so the next session knows where the seams are.
 
 ---
 
+## 2026-12-03 · BloxdBlocks moved
+
+- BloxdBlocks now lives at `christynege4-creator.github.io/BloxdBlox/` — editor
+  `.../BloxdBlox/bloxdcodetool`, docs `.../BloxdBlox/docs/docs.html`, download
+  `.../BloxdBlox/download.html`. Updated `TOOLS.blocks` (which feeds the Forge iframe, the
+  header/footer links and three registry rows) and the Forge frame's address-bar label.
+- **Checked:** all four URLs answer 200 and the Forge frame loads the editor from the new
+  path.
+
+---
+
 ## 2026-12-03 · hash routes + Font Awesome
 
 - Routing moved into the URL hash: `#/forge`, `#/registry?type=logic`. Every internal link
