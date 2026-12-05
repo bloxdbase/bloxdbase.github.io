@@ -1,3 +1,3 @@
 # See AGENTS.md
 
-Follow the instructions in [`AGENTS.md`](./AGENS.md)
+Follow the instructions in [`AGENTS.md`](./AGENTS.md)
