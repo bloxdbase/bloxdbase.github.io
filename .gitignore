@@ -29,4 +29,7 @@ dist-ssr
 
 .env
 .vite
-base44/.app.jsonc
+.base44/.app.jsonc
+
+404.html
+tsconfig.json
