@@ -5,13 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Create and manage scripts for Bloxd.io worlds with BloxdBase World Tools." />
     <link rel="icon" href="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/abb33148e6de0147ec17cf42f2237a83_generated_image.png" />
-    <link rel="stylesheet" href="site.css" />
-    <link rel="stylesheet" href="wtcodetextures.css" />
+    <link rel="stylesheet" href="/site.css" />
     <title>World Tools | BloxdBase</title>
   </head>
   <body>
     <header class="navbar"><div class="container nav-inner">
-      <a class="brand" href="index.html"><img src="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/995dd4883bdeb719c7e64fe39a367ae0_generated_image.png" alt="BloxdBase" /></a>
+      <a class="brand" href="/"><img src="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/995dd4883bdeb719c7e64fe39a367ae0_generated_image.png" alt="BloxdBase" /></a>
       <nav id="tools-nav" class="nav-links" data-nav-links aria-label="Main navigation">
         <a href="/texture-packs.html">Texture Packs</a><a href="/mods.html">Mods</a><a href="/world-tools.html">World Tools</a><a href="/updates.html">Updates</a><a href="/signin.html">Sign in</a><a class="button" href="/signup.html">Join free</a>
       </nav><button class="menu-button" data-menu-button aria-controls="tools-nav" aria-expanded="false" aria-label="Open navigation">&#9776;</button>
@@ -20,7 +19,7 @@
       <header class="page-heading"><h1>World Tools</h1><p>Write, check, save, and export Bloxd.io scripts. Run exported scripts in your Bloxd.io world; this editor does not execute game code on the site.</p></header>
       <section class="panel world-editor-panel">
         <div class="world-editor-toolbar">
-          <span class="world-editor-language">JavaScript</span>
+          <span class="world-editor-language">JavaScript · Visual Studio Code</span>
           <span id="api-state" class="world-editor-api-state" data-state="loading">Loading Bloxd API definitions…</span>
         </div>
         <div class="filters">
@@ -28,21 +27,14 @@
           <div class="field" style="flex:1 1 220px"><label for="snippet">Insert example</label><select id="snippet"><option value="">Choose a snippet...</option><option value="welcome">Welcome message</option><option value="timer">Round timer</option></select></div>
         </div>
         <label class="field" for="editor"><span>Script source</span></label>
-        <div class="editor-shell">
-          <pre class="editor-highlight" id="editor-highlight" aria-hidden="true"></pre>
-          <textarea class="editor-input" id="editor" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Script source" aria-describedby="editor-help">// Add your Bloxd.io world script here
-onPlayerJoin = (playerId) => {
-  api.sendMessage(playerId, "Welcome to my world!")
-}</textarea>
-          <div class="world-api-autocomplete" id="api-autocomplete" role="listbox" aria-label="Bloxd API completions" hidden></div>
-        </div>
-        <div class="world-editor-help" id="editor-help">
-          <span>Suggestions: <kbd>api.</kbd> methods and lobby event hooks from <code>@bloxd</code>.</span>
-          <span>Tab inserts spaces · Ctrl+Space opens completions</span>
+        <div class="monaco-editor-host" id="editor" aria-label="Bloxd world JavaScript editor"></div>
+        <div class="world-editor-help">
+          <span>IntelliSense and diagnostics use Bloxd declarations from <code>node_modules/</code> and paths from <code>tsconfig.json</code>.</span>
+          <span>Ctrl+Space opens completions · Ctrl+S saves draft</span>
         </div>
         <div class="actions">
           <button class="control" id="save" type="button">Save draft</button>
-          <button class="control secondary" id="check" type="button">Check syntax</button>
+          <button class="control secondary" id="check" type="button">Check code</button>
           <button class="control secondary" id="copy" type="button">Copy</button>
           <button class="control secondary" id="download" type="button">Download .js</button>
           <button class="control secondary" id="clear" type="button">Clear</button>
@@ -56,337 +48,6 @@ onPlayerJoin = (playerId) => {
       </section>
     </main>
     <footer><div class="container footer-inner"><span>BloxdBase — community hub for Bloxd.io creators</span><nav class="footer-links"><a href="/mods.html">Community mods</a><a href="https://dc.gg/bloxdbase" target="_blank" rel="noreferrer">Discord</a></nav></div></footer>
-    <script type="module">
-      import language from "virtual:bloxd-language";
-      import "/site.js";
-      const editor = document.getElementById("editor");
-      const nameInput = document.getElementById("script-name");
-      const status = document.getElementById("status");
-      const list = document.getElementById("saved-scripts");
-      const highlight = document.getElementById("editor-highlight");
-      const autocomplete = document.getElementById("api-autocomplete");
-      const apiState = document.getElementById("api-state");
-      const key = "bloxdbase_world_tool_drafts";
-      const snippets = {
-        welcome: '// Send a message when a player joins\\nonPlayerJoin = (playerId) => {\\n  api.sendMessage(playerId, "Welcome!")\\n}',
-        timer: '// Start a round timer\\nlet remainingSeconds = 60\\n\\nconst timer = setInterval(() => {\\n  remainingSeconds -= 1\\n  if (remainingSeconds <= 0) clearInterval(timer)\\n}, 1000)',
-      };
-      const getDrafts = () => {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(key) || "[]");
-          return Array.isArray(parsed) ? parsed.filter((draft) => draft && typeof draft.id === "string" && typeof draft.name === "string" && typeof draft.code === "string") : [];
-        } catch {
-          return [];
-        }
-      };
-      const show = (message, error = false) => {
-        status.textContent = message;
-        status.className = `message${error ? " error" : ""}`;
-      };
-      const keywordSet = new Set("async await break case catch class const continue debugger default delete do else export extends finally for from function get if import in instanceof let new of return set static super switch this throw try typeof var void while with yield".split(" "));
-      const literalSet = new Set(["false", "null", "true", "undefined", "NaN", "Infinity"]);
-      const apiMethods = new Map((language.api || []).map((member) => [member.name, member]));
-      const eventHooks = new Map((language.events || []).map((member) => [member.name, member]));
-      if (apiMethods.size && eventHooks.size) {
-        apiState.dataset.state = "ready";
-        apiState.textContent = `${apiMethods.size} Bloxd API members · ${eventHooks.size} event hooks`;
-      } else {
-        apiState.dataset.state = "error";
-        apiState.textContent = "Bloxd declarations unavailable";
-      }
-
-      function escapeHtml(text) {
-        return text.replace(/[&<>"']/g, (character) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-        })[character]);
-      }
-
-      function highlightCode(source) {
-        const tokens = source.match(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b[A-Za-z_$][\w$]*\b|\b\d+(?:\.\d+)?\b|\s+|./g) || [];
-        return tokens.map((token) => {
-          if (/^\s+$/.test(token)) return token;
-          let className = "";
-          if (/^(\/\/|\/\*)/.test(token)) className = "token-comment";
-          else if (/^["'`]/.test(token)) className = "token-string";
-          else if (/^\d/.test(token)) className = "token-number";
-          else if (keywordSet.has(token)) className = "token-keyword";
-          else if (literalSet.has(token)) className = "token-literal";
-          else if (token === "api") className = "token-api";
-          else if (token === "console" || token === "Math" || token === "JSON") className = "token-property";
-          else if (eventHooks.has(token)) className = "token-event";
-          else if (apiMethods.has(token)) className = "token-api-method";
-          else if (/^[A-Za-z_$][\w$]*$/.test(token)) className = "token-property";
-          return className ? `<span class="${className}">${escapeHtml(token)}</span>` : escapeHtml(token);
-        }).join("") + (source.endsWith("\n") ? " " : "\n");
-      }
-
-      function syncEditor() {
-        highlight.innerHTML = highlightCode(editor.value);
-        highlight.scrollTop = editor.scrollTop;
-        highlight.scrollLeft = editor.scrollLeft;
-      }
-
-      let suggestions = [];
-      let activeSuggestion = 0;
-      let completionRange = null;
-      function closeSuggestions() {
-        autocomplete.hidden = true;
-        autocomplete.replaceChildren();
-        editor.removeAttribute("aria-activedescendant");
-        editor.removeAttribute("aria-expanded");
-        suggestions = [];
-        completionRange = null;
-      }
-
-      function getCompletionContext(force = false) {
-        const cursor = editor.selectionStart;
-        const beforeCursor = editor.value.slice(0, cursor);
-        const apiMatch = beforeCursor.match(/\bapi\.([A-Za-z_$][\w$]*)?$/);
-        if (apiMatch) {
-          const query = apiMatch[1] || "";
-          return {
-            query,
-            range: { start: cursor - query.length, end: cursor },
-            members: [...apiMethods.values()],
-            prefix: "api.",
-          };
-        }
-        const eventMatch = beforeCursor.match(/\b(on[A-Z]\w*|tick|playerCommand)\w*$/);
-        if (eventMatch || force) {
-          const query = eventMatch?.[0] || "";
-          if (!force && !query) return null;
-          return {
-            query,
-            range: { start: cursor - query.length, end: cursor },
-            members: [...eventHooks.values()],
-            prefix: "",
-          };
-        }
-        return null;
-      }
-
-      function showSuggestions(force = false) {
-        const cursorText = editor.value.slice(0, editor.selectionStart);
-        const context = getCompletionContext(force);
-        if (!context) {
-          closeSuggestions();
-          return;
-        }
-        suggestions = context.members
-          .filter((member) => member.name.toLowerCase().startsWith(context.query.toLowerCase()))
-          .slice(0, 24);
-        if (!suggestions.length) {
-          closeSuggestions();
-          return;
-        }
-        completionRange = context.range;
-        activeSuggestion = 0;
-        const lineNumber = cursorText.split("\n").length - 1;
-        autocomplete.style.top = `${Math.max(4, Math.min(editor.clientHeight - 276, 20 + lineNumber * 21 - editor.scrollTop))}px`;
-        autocomplete.replaceChildren();
-        suggestions.forEach((member, index) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.id = `api-suggestion-${index}`;
-          button.className = "api-suggestion";
-          button.setAttribute("role", "option");
-          button.setAttribute("aria-selected", String(index === activeSuggestion));
-          const label = document.createElement("span");
-          label.className = "api-suggestion-label";
-          label.textContent = `${context.prefix}${member.name}`;
-          const detail = document.createElement("span");
-          detail.className = "api-suggestion-detail";
-          detail.textContent = member.signature;
-          button.append(label, detail);
-          if (member.description) {
-            const description = document.createElement("span");
-            description.className = "api-suggestion-description";
-            description.textContent = member.description;
-            button.append(description);
-          }
-          button.addEventListener("mousedown", (event) => {
-            event.preventDefault();
-            acceptSuggestion(index, context.prefix);
-          });
-          autocomplete.append(button);
-        });
-        autocomplete.hidden = false;
-        autocomplete.dataset.prefix = context.prefix;
-        editor.setAttribute("aria-expanded", "true");
-        editor.setAttribute("aria-activedescendant", "api-suggestion-0");
-      }
-
-      function acceptSuggestion(index = activeSuggestion, prefix = autocomplete.dataset.prefix || "") {
-        const member = suggestions[index];
-        if (!member || !completionRange) return;
-        const insertion = `${member.name}${member.kind === "method" ? "()" : ""}`;
-        const start = completionRange.start;
-        const end = completionRange.end;
-        editor.setRangeText(insertion, start, end, "end");
-        if (member.kind === "method") editor.setSelectionRange(start + insertion.length - 1, start + insertion.length - 1);
-        closeSuggestions();
-        syncEditor();
-        editor.focus();
-      }
-
-      function highlightActiveSuggestion() {
-        autocomplete.querySelectorAll(".api-suggestion").forEach((item, index) => {
-          item.setAttribute("aria-selected", String(index === activeSuggestion));
-        });
-        editor.setAttribute("aria-activedescendant", `api-suggestion-${activeSuggestion}`);
-        autocomplete.querySelector(`#api-suggestion-${activeSuggestion}`)?.scrollIntoView({ block: "nearest" });
-      }
-
-      editor.addEventListener("input", () => {
-        syncEditor();
-        showSuggestions();
-      });
-      editor.addEventListener("scroll", syncEditor);
-      editor.addEventListener("click", () => showSuggestions());
-      editor.addEventListener("keyup", (event) => {
-        if (!["ArrowDown", "ArrowUp", "Enter", "Tab", "Escape", "Control", "Shift"].includes(event.key)) showSuggestions();
-      });
-      editor.addEventListener("keydown", (event) => {
-        if ((event.ctrlKey || event.metaKey) && event.code === "Space") {
-          event.preventDefault();
-          showSuggestions(true);
-          return;
-        }
-        if (!autocomplete.hidden && suggestions.length) {
-          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-            event.preventDefault();
-            activeSuggestion = (activeSuggestion + (event.key === "ArrowDown" ? 1 : suggestions.length - 1)) % suggestions.length;
-            highlightActiveSuggestion();
-          } else if (event.key === "Enter" || event.key === "Tab") {
-            event.preventDefault();
-            acceptSuggestion();
-          } else if (event.key === "Escape") {
-            event.preventDefault();
-            closeSuggestions();
-          }
-          return;
-        }
-        if (event.key === "Tab") {
-          event.preventDefault();
-          const start = editor.selectionStart;
-          editor.setRangeText("  ", start, editor.selectionEnd, "end");
-          syncEditor();
-        }
-      });
-      document.addEventListener("click", (event) => {
-        if (!autocomplete.contains(event.target) && event.target !== editor) closeSuggestions();
-      });
-      function refreshList(selectedId = "") {
-        const drafts = getDrafts();
-        list.replaceChildren();
-        if (!drafts.length) {
-          const option = document.createElement("option");
-          option.value = "";
-          option.textContent = "No saved drafts yet";
-          list.append(option);
-          list.disabled = true;
-        } else {
-          list.disabled = false;
-          for (const draft of drafts) {
-            const option = document.createElement("option");
-            option.value = draft.id;
-            option.textContent = draft.name;
-            list.append(option);
-          }
-          if (selectedId && drafts.some((draft) => draft.id === selectedId)) list.value = selectedId;
-        }
-      }
-      function saveDraft() {
-        const name = nameInput.value.trim();
-        if (!name) {
-          show("Enter a name for this script before saving.", true);
-          nameInput.focus();
-          return;
-        }
-        try {
-          const drafts = getDrafts();
-          const selected = list.value;
-          const id = selected || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-          const next = drafts.filter((draft) => draft.id !== id);
-          next.unshift({ id, name, code: editor.value, updated: new Date().toISOString() });
-          localStorage.setItem(key, JSON.stringify(next));
-          refreshList(id);
-          show(`Saved "${name}" on this device.`);
-        } catch (error) {
-          show(error.name === "QuotaExceededError" ? "Browser storage is full. Delete an old draft or download this script." : "Could not save this draft in browser storage.", true);
-        }
-      }
-      document.getElementById("save").addEventListener("click", saveDraft);
-      document.getElementById("check").addEventListener("click", () => {
-        try {
-          new Function(editor.value);
-          show("JavaScript syntax is valid. Bloxd.io API behavior still needs to be tested in a world.");
-        } catch (error) {
-          show(error.message || "JavaScript syntax check failed.", true);
-        }
-      });
-      document.getElementById("copy").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(editor.value);
-          show("Script copied to clipboard.");
-        } catch {
-          show("Clipboard access failed. Select and copy the script manually.", true);
-        }
-      });
-      document.getElementById("download").addEventListener("click", () => {
-        const filename = `${(nameInput.value.trim() || "bloxdbase-script").replace(/[^a-z0-9_-]+/gi, "-").replace(/^-+|-+$/g, "") || "bloxdbase-script"}.js`;
-        const url = URL.createObjectURL(new Blob([editor.value], { type: "text/javascript;charset=utf-8" }));
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = filename;
-        link.click();
-        URL.revokeObjectURL(url);
-        show(`Downloaded ${filename}.`);
-      });
-      document.getElementById("clear").addEventListener("click", () => {
-        if (editor.value && !window.confirm("Clear the current editor contents?")) return;
-        editor.value = "";
-        syncEditor();
-        closeSuggestions();
-        show("Editor cleared.");
-      });
-      document.getElementById("snippet").addEventListener("change", (event) => {
-        const snippet = snippets[event.target.value];
-        if (snippet) {
-          editor.value = snippet.replaceAll("\\n", "\n");
-          syncEditor();
-        }
-        event.target.value = "";
-      });
-      document.getElementById("load").addEventListener("click", () => {
-        const draft = getDrafts().find((item) => item.id === list.value);
-        if (!draft) {
-          show("Select a saved draft first.", true);
-          return;
-        }
-        nameInput.value = draft.name;
-        editor.value = draft.code;
-        syncEditor();
-        show(`Loaded "${draft.name}".`);
-      });
-      document.getElementById("delete").addEventListener("click", () => {
-        const drafts = getDrafts();
-        const draft = drafts.find((item) => item.id === list.value);
-        if (!draft) {
-          show("Select a saved draft first.", true);
-          return;
-        }
-        if (!window.confirm(`Delete "${draft.name}" from this device?`)) return;
-        try {
-          localStorage.setItem(key, JSON.stringify(drafts.filter((item) => item.id !== draft.id)));
-          refreshList();
-          show(`Deleted "${draft.name}".`);
-        } catch {
-          show("Could not delete the saved draft.", true);
-        }
-      });
-      refreshList();
-      syncEditor();
-    </script>
+    <script type="module" src="/modules/world-editor.js"></script>
   </body>
 </html>
