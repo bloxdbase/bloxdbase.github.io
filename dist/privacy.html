@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy | BloxdBase</title>
+    <link rel="stylesheet" crossorigin href="/assets/site-DDKBnYrJ.css">
+    <script type="module">
+if (window.self === window.top) {
+  let lastPath = "";
+  // The visitor's analytics_storage choice from window.__b44Consent; null until one is known.
+  let consentGranted = null;
+  function getPageNameFromPath(path) {
+    const segments = path.split("/").filter(Boolean);
+    return segments[0] || null;
+  }
+  // Same rules as @base44/sdk analytics. Read on every send: the server sets the meta.
+  function analyticsMode() {
+    const meta = document.querySelector('meta[name="base44-analytics"]');
+    return meta ? meta.getAttribute("content") : null;
+  }
+  function deniedBefore() {
+    try {
+      return window.localStorage.getItem("base44_analytics_denied") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+  function mayTrack() {
+    const mode = analyticsMode();
+    if (mode === "off") return false;
+    if (mode === "consent") return consentGranted === true;
+    if (mode === "on") return consentGranted === null ? !deniedBefore() : consentGranted;
+    return true;
+  }
+  function trackPageView() {
+    if (!mayTrack()) return;
+    const path = window.location.pathname;
+    if (path === lastPath) return;
+    lastPath = path;
+    const pageName = getPageNameFromPath(path) || "home";
+    const appId = "";
+    if (!appId) return;
+    fetch(`/api/app-logs/${appId}/log-user-in-app/${pageName}`, {
+      method: "POST",
+    }).catch(() => {});
+  }
+  const originalPushState = history.pushState.bind(history);
+  history.pushState = function (...args) {
+    originalPushState(...args);
+    trackPageView();
+  };
+  const originalReplaceState = history.replaceState.bind(history);
+  history.replaceState = function (...args) {
+    originalReplaceState(...args);
+    trackPageView();
+  };
+  window.addEventListener("popstate", trackPageView);
+  // A module script runs after the head's classic scripts, so the listener exists by now.
+  // Without it, "consent" never sends and "on" relies on the saved Decline only.
+  try {
+    if (window.__b44Consent) {
+      window.__b44Consent.on(
+        "analytics_storage",
+        function () {
+          consentGranted = true;
+          trackPageView();
+        },
+        function () {
+          consentGranted = false;
+          // A later grant sends the page the visitor is on, even one they saw before.
+          lastPath = "";
+        }
+      );
+    }
+  } catch (e) {}
+  trackPageView();
+}
+</script>
+  </head>
+  <body>
+    <header class="navbar"><div class="container nav-inner"><a class="brand" href="/"><img src="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/995dd4883bdeb719c7e64fe39a367ae0_generated_image.png" alt="BloxdBase" /></a><nav class="nav-links"><a href="/texture-packs.html">Texture Packs</a><a href="/mods.html">Mods</a><a href="/world-tools.html">World Tools</a><a href="/updates.html">Updates</a><a href="/signin.html">Sign in</a></nav></div></header>
+    <main class="container"><article class="panel">
+      <header class="page-heading"><h1>Privacy</h1><p>How BloxdBase handles information.</p></header>
+      <h2>Account information</h2><p>When you sign in or register, authentication details are handled by the configured Base44 application and identity provider. BloxdBase does not ask you to enter third-party account passwords on this site.</p>
+      <h2>Local script drafts</h2><p>World Tools saves drafts in this browser's local storage. Drafts remain on this device unless you clear browser storage or remove them in the editor.</p>
+      <h2>Community content</h2><p>Content listings and updates are loaded from the BloxdBase application service. Links to external services are governed by those services' own privacy policies.</p>
+      <p>For questions, contact the BloxdBase community through <a class="text-link" href="https://dc.gg/bloxdbase" target="_blank" rel="noreferrer">Discord</a>.</p>
+    </article></main>
+    <footer><div class="container footer-inner"><span>BloxdBase — community hub for Bloxd.io creators</span><nav class="footer-links"><a href="/">Home</a><a href="/terms.html">Terms</a></nav></div></footer>
+  </body>
+</html>

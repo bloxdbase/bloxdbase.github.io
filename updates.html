@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="See the latest BloxdBase updates." />
+    <link rel="icon" href="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/abb33148e6de0147ec17cf42f2237a83_generated_image.png" />
+    <link rel="stylesheet" href="/site.css" />
+    <title>Updates | BloxdBase</title>
+  </head>
+  <body>
+    <header class="navbar"><div class="container nav-inner">
+      <a class="brand" href="/"><img src="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/995dd4883bdeb719c7e64fe39a367ae0_generated_image.png" alt="BloxdBase" /></a>
+      <nav id="updates-nav" class="nav-links" data-nav-links aria-label="Main navigation">
+        <a href="/texture-packs.html">Texture Packs</a><a href="/mods.html">Mods</a><a href="/world-tools.html">World Tools</a><a href="/updates.html">Updates</a><a href="/signin.html">Sign in</a><a class="button" href="/signup.html">Join free</a>
+      </nav><button class="menu-button" data-menu-button aria-controls="updates-nav" aria-expanded="false" aria-label="Open navigation">&#9776;</button>
+    </div></header>
+    <main class="container">
+      <header class="page-heading"><h1>Updates</h1><p>What's new in BloxdBase.</p></header>
+      <div class="filters">
+        <input id="search" type="search" placeholder="Search updates..." aria-label="Search updates" />
+        <select id="type-filter" aria-label="Filter by update type">
+          <option value="">All update types</option><option value="feature">Features</option><option value="fix">Fixes</option><option value="improvement">Improvements</option><option value="security">Security</option>
+        </select>
+        <button class="control secondary" id="reload" type="button">Refresh</button>
+      </div>
+      <p class="message" id="status" role="status" aria-live="polite">Loading updates...</p>
+      <section class="timeline" id="updates" aria-label="Product updates"></section>
+    </main>
+    <footer><div class="container footer-inner"><span>BloxdBase — community hub for Bloxd.io creators</span><nav class="footer-links"><a href="/">Home</a><a href="https://dc.gg/bloxdbase" target="_blank" rel="noreferrer">Discord</a></nav></div></footer>
+    <script type="module">
+      import { getBase44 } from "/base44-client.js";
+      import "/site.js";
+
+      const root = document.getElementById("updates");
+      const status = document.getElementById("status");
+      const search = document.getElementById("search");
+      const typeFilter = document.getElementById("type-filter");
+      let updates = [];
+      let loading = false;
+      const label = { feature: "Feature", fix: "Fix", improvement: "Improvement", security: "Security" };
+      function setStatus(text, error = false) {
+        status.textContent = text;
+        status.className = `message${error ? " error" : ""}`;
+      }
+      function render() {
+        root.replaceChildren();
+        const q = search.value.trim().toLowerCase();
+        const type = typeFilter.value;
+        const results = updates.filter((item) =>
+          (!type || item.type === type) &&
+          (!q || `${item.title || ""} ${item.body || ""} ${item.version || ""}`.toLowerCase().includes(q))
+        );
+        if (!results.length && !loading) {
+          setStatus(q || type ? "No updates match these filters." : "No updates have been posted yet.");
+          return;
+        }
+        setStatus(`${results.length} update${results.length === 1 ? "" : "s"}`);
+        for (const item of results) {
+          const article = document.createElement("article");
+          article.className = "card update-card";
+          const meta = document.createElement("div");
+          meta.className = "update-meta";
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = label[item.type] || "Update";
+          meta.append(badge);
+          if (item.version) {
+            const version = document.createElement("span");
+            version.textContent = item.version;
+            meta.append(version);
+          }
+          if (item.date) {
+            const date = document.createElement("time");
+            date.dateTime = item.date;
+            date.textContent = item.date;
+            meta.append(date);
+          }
+          const title = document.createElement("h2");
+          title.textContent = item.title || "Untitled update";
+          const body = document.createElement("div");
+          body.className = "body";
+          body.textContent = item.body || "";
+          article.append(meta, title, body);
+          root.append(article);
+        }
+      }
+      async function load() {
+        if (loading) return;
+        loading = true;
+        setStatus("Loading updates...");
+        try {
+          updates = await getBase44().entities.Update.list("-date", 50);
+          if (!Array.isArray(updates)) throw new Error("The updates service returned an unexpected response.");
+          render();
+        } catch (error) {
+          setStatus(error.message || "Could not load updates.", true);
+        } finally {
+          loading = false;
+        }
+      }
+      search.addEventListener("input", render);
+      typeFilter.addEventListener("change", render);
+      document.getElementById("reload").addEventListener("click", load);
+      load();
+    </script>
+  </body>
+</html>

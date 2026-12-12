@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Browse Bloxd.io community texture packs on BloxdBase." />
+    <link rel="icon" href="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/abb33148e6de0147ec17cf42f2237a83_generated_image.png" />
+    <link rel="stylesheet" href="/site.css" />
+    <title>Texture Packs | BloxdBase</title>
+  </head>
+  <body>
+    <header class="navbar"><div class="container nav-inner">
+      <a class="brand" href="/"><img src="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/995dd4883bdeb719c7e64fe39a367ae0_generated_image.png" alt="BloxdBase" /></a>
+      <nav id="texture-nav" class="nav-links" data-nav-links aria-label="Main navigation">
+        <a href="/texture-packs.html">Texture Packs</a><a href="/mods.html">Mods</a><a href="/world-tools.html">World Tools</a><a href="/updates.html">Updates</a><a href="/signin.html">Sign in</a><a class="button" href="/signup.html">Join free</a>
+      </nav><button class="menu-button" data-menu-button aria-controls="texture-nav" aria-expanded="false" aria-label="Open navigation">&#9776;</button>
+    </div></header>
+    <main class="container">
+      <header class="page-heading"><h1>Texture Packs</h1><p>Reskin your Bloxd.io world with community-made visual styles.</p></header>
+      <div class="filters"><input id="search" type="search" placeholder="Search texture packs..." aria-label="Search texture packs" /><button class="control secondary" id="reload" type="button">Refresh</button></div>
+      <p class="message" id="status" role="status" aria-live="polite">Loading texture packs...</p>
+      <section class="grid" id="items" aria-label="Texture packs"></section>
+    </main>
+    <footer><div class="container footer-inner"><span>BloxdBase — community hub for Bloxd.io creators</span><nav class="footer-links"><a href="/updates.html">Updates</a><a href="https://dc.gg/bloxdbase" target="_blank" rel="noreferrer">Discord</a></nav></div></footer>
+    <dialog id="preview"><form method="dialog" class="actions"><button class="control secondary">Close</button></form><h2 id="preview-title"></h2><img id="preview-image" alt="" /></dialog>
+    <script type="module">
+      import { getBase44 } from "/base44-client.js";
+      import "/site.js";
+
+      const itemsRoot = document.getElementById("items");
+      const status = document.getElementById("status");
+      const query = document.getElementById("search");
+      const preview = document.getElementById("preview");
+      let items = [];
+      let loading = false;
+      const showStatus = (text, error = false) => {
+        status.textContent = text;
+        status.className = `message${error ? " error" : ""}`;
+      };
+      const button = (label, action, disabled = false) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className = "control secondary";
+        el.textContent = label;
+        el.disabled = disabled;
+        el.addEventListener("click", action);
+        return el;
+      };
+      function render() {
+        itemsRoot.replaceChildren();
+        const text = query.value.trim().toLowerCase();
+        const visible = items.filter((item) => `${item.title || ""} ${item.description || ""}`.toLowerCase().includes(text));
+        if (!visible.length && !loading) {
+          showStatus(text ? "No texture packs match that search." : "No texture packs have been published yet.");
+          return;
+        }
+        showStatus(`${visible.length} texture pack${visible.length === 1 ? "" : "s"}`);
+        for (const item of visible) {
+          const article = document.createElement("article");
+          article.className = "card content-card";
+          if (item.image_url) {
+            const image = document.createElement("img");
+            image.src = item.image_url;
+            image.alt = item.title || "Texture pack preview";
+            image.loading = "lazy";
+            article.append(image);
+          }
+          const body = document.createElement("div");
+          body.className = "body";
+          const title = document.createElement("h2");
+          title.textContent = item.title || "Untitled texture pack";
+          const description = document.createElement("p");
+          description.textContent = item.description || "No description.";
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          const author = document.createElement("span");
+          author.textContent = `by ${item.author || "Unknown"}`;
+          const downloads = document.createElement("span");
+          downloads.textContent = `${item.downloads || 0} downloads`;
+          meta.append(author, downloads);
+          const actions = document.createElement("div");
+          actions.className = "actions";
+          if (item.image_url) {
+            actions.append(button("Preview", () => {
+              document.getElementById("preview-title").textContent = item.title || "Preview";
+              document.getElementById("preview-image").src = item.image_url;
+              document.getElementById("preview-image").alt = item.title || "Texture pack preview";
+              preview.showModal();
+            }));
+          }
+          const download = button("Download", async () => {
+            if (!item.download_url) {
+              showStatus("This item does not have a download link yet.", true);
+              return;
+            }
+            let downloadUrl;
+            try {
+              downloadUrl = new URL(item.download_url, window.location.origin);
+              if (!["http:", "https:"].includes(downloadUrl.protocol)) throw new Error("Unsupported download URL.");
+            } catch {
+              showStatus("This item has an invalid download link.", true);
+              return;
+            }
+            const link = document.createElement("a");
+            link.href = downloadUrl.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.click();
+            download.disabled = true;
+            try {
+              await getBase44().entities.ContentItem.update(item.id, { downloads: (item.downloads || 0) + 1 });
+              item.downloads = (item.downloads || 0) + 1;
+              render();
+            } catch (error) {
+              showStatus(error.message || "Download count could not be saved.", true);
+            } finally {
+              download.disabled = false;
+            }
+          });
+          actions.append(download, button(`Like ${item.likes || 0}`, async () => {
+            try {
+              await getBase44().entities.ContentItem.update(item.id, { likes: (item.likes || 0) + 1 });
+              item.likes = (item.likes || 0) + 1;
+              render();
+            } catch (error) {
+              showStatus(error.message || "Like could not be saved.", true);
+            }
+          }));
+          body.append(title, description, meta, actions);
+          article.append(body);
+          itemsRoot.append(article);
+        }
+      }
+      async function load() {
+        if (loading) return;
+        loading = true;
+        showStatus("Loading texture packs...");
+        try {
+          items = await getBase44().entities.ContentItem.filter({ category: "texture_pack" }, "-created_date", 100);
+          if (!Array.isArray(items)) throw new Error("The content service returned an unexpected response.");
+          render();
+        } catch (error) {
+          showStatus(error.message || "Could not load texture packs.", true);
+        } finally {
+          loading = false;
+        }
+      }
+      query.addEventListener("input", render);
+      document.getElementById("reload").addEventListener("click", load);
+      load();
+    </script>
+  </body>
+</html>

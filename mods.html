@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Browse Bloxd.io community mods on BloxdBase." />
+    <link rel="icon" href="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/abb33148e6de0147ec17cf42f2237a83_generated_image.png" />
+    <link rel="stylesheet" href="/site.css" />
+    <title>Mods | BloxdBase</title>
+  </head>
+  <body>
+    <header class="navbar"><div class="container nav-inner">
+      <a class="brand" href="/"><img src="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/995dd4883bdeb719c7e64fe39a367ae0_generated_image.png" alt="BloxdBase" /></a>
+      <nav id="mods-nav" class="nav-links" data-nav-links aria-label="Main navigation">
+        <a href="/texture-packs.html">Texture Packs</a><a href="/mods.html">Mods</a><a href="/world-tools.html">World Tools</a><a href="/updates.html">Updates</a><a href="/signin.html">Sign in</a><a class="button" href="/signup.html">Join free</a>
+      </nav><button class="menu-button" data-menu-button aria-controls="mods-nav" aria-expanded="false" aria-label="Open navigation">&#9776;</button>
+    </div></header>
+    <main class="container">
+      <header class="page-heading"><h1>Mods</h1><p>Discover gameplay modifications and useful code for your Bloxd.io worlds.</p></header>
+      <div class="filters"><input id="search" type="search" placeholder="Search mods..." aria-label="Search mods" /><button class="control secondary" id="reload" type="button">Refresh</button></div>
+      <p class="message" id="status" role="status" aria-live="polite">Loading mods...</p>
+      <section class="grid" id="items" aria-label="Mods"></section>
+    </main>
+    <footer><div class="container footer-inner"><span>BloxdBase — community hub for Bloxd.io creators</span><nav class="footer-links"><a href="/updates.html">Updates</a><a href="https://dc.gg/bloxdbase" target="_blank" rel="noreferrer">Discord</a></nav></div></footer>
+    <dialog id="code-dialog"><form method="dialog" class="actions"><button class="control secondary">Close</button></form><h2 id="code-title"></h2><pre><code id="code-preview"></code></pre></dialog>
+    <script type="module">
+      import { getBase44 } from "/base44-client.js";
+      import "/site.js";
+
+      const root = document.getElementById("items");
+      const status = document.getElementById("status");
+      const search = document.getElementById("search");
+      const dialog = document.getElementById("code-dialog");
+      let items = [];
+      let loading = false;
+      const setStatus = (text, error = false) => {
+        status.textContent = text;
+        status.className = `message${error ? " error" : ""}`;
+      };
+      const makeButton = (label, callback, disabled = false) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "control secondary";
+        button.textContent = label;
+        button.disabled = disabled;
+        button.addEventListener("click", callback);
+        return button;
+      };
+      function render() {
+        root.replaceChildren();
+        const text = search.value.trim().toLowerCase();
+        const matches = items.filter((item) => `${item.title || ""} ${item.description || ""}`.toLowerCase().includes(text));
+        if (!matches.length && !loading) {
+          setStatus(text ? "No mods match that search." : "No mods have been published yet.");
+          return;
+        }
+        setStatus(`${matches.length} mod${matches.length === 1 ? "" : "s"}`);
+        for (const item of matches) {
+          const card = document.createElement("article");
+          card.className = "card content-card";
+          if (item.image_url) {
+            const image = document.createElement("img");
+            image.src = item.image_url;
+            image.alt = item.title || "Mod preview";
+            image.loading = "lazy";
+            card.append(image);
+          }
+          const body = document.createElement("div");
+          body.className = "body";
+          const title = document.createElement("h2");
+          title.textContent = item.title || "Untitled mod";
+          const description = document.createElement("p");
+          description.textContent = item.description || "No description.";
+          const meta = document.createElement("div");
+          meta.className = "meta";
+          const author = document.createElement("span");
+          author.textContent = `by ${item.author || "Unknown"}`;
+          const likes = document.createElement("span");
+          likes.textContent = `${item.likes || 0} likes`;
+          meta.append(author, likes);
+          const actions = document.createElement("div");
+          actions.className = "actions";
+          actions.append(makeButton("View code", () => {
+            document.getElementById("code-title").textContent = item.title || "Mod code";
+            document.getElementById("code-preview").textContent = item.code || "No code was provided.";
+            dialog.showModal();
+          }, !item.code));
+          actions.append(makeButton("Copy code", async () => {
+            try {
+              await navigator.clipboard.writeText(item.code || "");
+              setStatus("Code copied to clipboard.");
+            } catch {
+              setStatus("Clipboard access failed. Select and copy the code from View code.", true);
+            }
+          }, !item.code));
+          actions.append(makeButton(`Like ${item.likes || 0}`, async () => {
+            try {
+              await getBase44().entities.ContentItem.update(item.id, { likes: (item.likes || 0) + 1 });
+              item.likes = (item.likes || 0) + 1;
+              render();
+            } catch (error) {
+              setStatus(error.message || "Like could not be saved.", true);
+            }
+          }));
+          body.append(title, description, meta, actions);
+          card.append(body);
+          root.append(card);
+        }
+      }
+      async function load() {
+        if (loading) return;
+        loading = true;
+        setStatus("Loading mods...");
+        try {
+          items = await getBase44().entities.ContentItem.filter({ category: "mod" }, "-created_date", 100);
+          if (!Array.isArray(items)) throw new Error("The content service returned an unexpected response.");
+          render();
+        } catch (error) {
+          setStatus(error.message || "Could not load mods.", true);
+        } finally {
+          loading = false;
+        }
+      }
+      search.addEventListener("input", render);
+      document.getElementById("reload").addEventListener("click", load);
+      load();
+    </script>
+  </body>
+</html>

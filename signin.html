@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Sign in to BloxdBase." />
+    <link rel="icon" href="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/abb33148e6de0147ec17cf42f2237a83_generated_image.png" />
+    <link rel="stylesheet" href="/site.css" />
+    <title>Sign in | BloxdBase</title>
+  </head>
+  <body>
+    <header class="navbar"><div class="container nav-inner">
+      <a class="brand" href="/"><img src="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/995dd4883bdeb719c7e64fe39a367ae0_generated_image.png" alt="BloxdBase" /></a>
+      <nav class="nav-links" data-nav-links aria-label="Main navigation"><a href="/texture-packs.html">Texture Packs</a><a href="/mods.html">Mods</a><a href="/world-tools.html">World Tools</a><a href="/updates.html">Updates</a><a class="button" href="/signup.html">Create account</a></nav>
+      <button class="menu-button" data-menu-button aria-expanded="false" aria-label="Open navigation">&#9776;</button>
+    </div></header>
+    <main class="container">
+      <section class="auth-wrap panel auth-panel" aria-labelledby="title">
+        <h1 id="title">Welcome back</h1>
+        <p>Sign in to your BloxdBase account.</p>
+        <div class="provider-grid" id="providers" aria-label="Sign in with a provider"></div>
+        <div class="divider">or use email</div>
+        <p class="message" id="status" role="status" aria-live="polite"></p>
+        <form class="form-stack" id="signin-form">
+          <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required /></div>
+          <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required /></div>
+          <button class="button" id="submit" type="submit">Sign in</button>
+        </form>
+        <p class="form-footer">Don't have an account? <a id="signup-link" href="/signup.html">Create one</a></p>
+      </section>
+    </main>
+    <footer><div class="container footer-inner"><span>BloxdBase — community hub for Bloxd.io creators</span><nav class="footer-links"><a href="/">Home</a><a href="/updates.html">Updates</a></nav></div></footer>
+    <script type="module">
+      import { getBase44, safeReturnTo } from "/base44-client.js";
+      import "/site.js";
+
+      const providers = [
+        ["github", "GitHub"], ["base44", "Base44"], ["google", "Google"], ["bloxdhub", "BloxdHub"],
+        ["microsoft", "Microsoft"], ["wix", "WIX"], ["discord", "Discord"], ["bloxd", "Bloxd"],
+      ];
+      const status = document.getElementById("status");
+      const form = document.getElementById("signin-form");
+      const submit = document.getElementById("submit");
+      const setStatus = (message, error = false) => {
+        status.textContent = message;
+        status.className = `message${error ? " error" : ""}`;
+      };
+      document.getElementById("signup-link").href = `/signup.html${safeReturnTo() !== "/" ? `?returnTo=${encodeURIComponent(safeReturnTo())}` : ""}`;
+      for (const [id, label] of providers) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "provider";
+        button.textContent = `Continue with ${label}`;
+        button.addEventListener("click", async () => {
+          setStatus(`Connecting to ${label}...`);
+          for (const item of document.querySelectorAll(".provider")) item.disabled = true;
+          try {
+            await getBase44().auth.loginWithProvider(id, safeReturnTo());
+          } catch (error) {
+            setStatus(error.message || `${label} sign-in failed. Check that the provider is enabled for this Base44 app.`, true);
+            for (const item of document.querySelectorAll(".provider")) item.disabled = false;
+          }
+        });
+        document.getElementById("providers").append(button);
+      }
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        submit.disabled = true;
+        submit.textContent = "Signing in...";
+        setStatus("");
+        try {
+          await getBase44().auth.loginViaEmailPassword(
+            document.getElementById("email").value.trim(),
+            document.getElementById("password").value
+          );
+          window.location.assign(safeReturnTo());
+        } catch (error) {
+          setStatus(error.message || "Sign-in failed. Check your email and password.", true);
+        } finally {
+          submit.disabled = false;
+          submit.textContent = "Sign in";
+        }
+      });
+    </script>
+  </body>
+</html>

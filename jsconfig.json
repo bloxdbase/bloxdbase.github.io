@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "strict": false,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ESNext",
+    "noEmit": true,
+    "lib": ["ESNext", "DOM"],
+    "types": ["vite/client"],
+    "paths": {
+      "@bloxd": ["./node_modules/@bloxd/index.d.ts"]
+    },
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true
+  },
+  "include": [
+    "./base44-client.js",
+    "./site.js",
+    "./vite.config.js",
+    "./node_modules/@bloxd/globals.d.ts"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

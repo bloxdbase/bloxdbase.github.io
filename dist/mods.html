@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Browse Bloxd.io community mods on BloxdBase." />
+    <link rel="icon" href="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/abb33148e6de0147ec17cf42f2237a83_generated_image.png" />
+    <title>Mods | BloxdBase</title>
+    <script type="module" crossorigin src="/assets/mods-C0UMvqq-.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/site-CQ5I-gim.js">
+    <link rel="modulepreload" crossorigin href="/assets/base44-client--i_61AQF.js">
+    <link rel="stylesheet" crossorigin href="/assets/site-DDKBnYrJ.css">
+    <script type="module">
+if (window.self === window.top) {
+  let lastPath = "";
+  // The visitor's analytics_storage choice from window.__b44Consent; null until one is known.
+  let consentGranted = null;
+  function getPageNameFromPath(path) {
+    const segments = path.split("/").filter(Boolean);
+    return segments[0] || null;
+  }
+  // Same rules as @base44/sdk analytics. Read on every send: the server sets the meta.
+  function analyticsMode() {
+    const meta = document.querySelector('meta[name="base44-analytics"]');
+    return meta ? meta.getAttribute("content") : null;
+  }
+  function deniedBefore() {
+    try {
+      return window.localStorage.getItem("base44_analytics_denied") === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+  function mayTrack() {
+    const mode = analyticsMode();
+    if (mode === "off") return false;
+    if (mode === "consent") return consentGranted === true;
+    if (mode === "on") return consentGranted === null ? !deniedBefore() : consentGranted;
+    return true;
+  }
+  function trackPageView() {
+    if (!mayTrack()) return;
+    const path = window.location.pathname;
+    if (path === lastPath) return;
+    lastPath = path;
+    const pageName = getPageNameFromPath(path) || "home";
+    const appId = "";
+    if (!appId) return;
+    fetch(`/api/app-logs/${appId}/log-user-in-app/${pageName}`, {
+      method: "POST",
+    }).catch(() => {});
+  }
+  const originalPushState = history.pushState.bind(history);
+  history.pushState = function (...args) {
+    originalPushState(...args);
+    trackPageView();
+  };
+  const originalReplaceState = history.replaceState.bind(history);
+  history.replaceState = function (...args) {
+    originalReplaceState(...args);
+    trackPageView();
+  };
+  window.addEventListener("popstate", trackPageView);
+  // A module script runs after the head's classic scripts, so the listener exists by now.
+  // Without it, "consent" never sends and "on" relies on the saved Decline only.
+  try {
+    if (window.__b44Consent) {
+      window.__b44Consent.on(
+        "analytics_storage",
+        function () {
+          consentGranted = true;
+          trackPageView();
+        },
+        function () {
+          consentGranted = false;
+          // A later grant sends the page the visitor is on, even one they saw before.
+          lastPath = "";
+        }
+      );
+    }
+  } catch (e) {}
+  trackPageView();
+}
+</script>
+  </head>
+  <body>
+    <header class="navbar"><div class="container nav-inner">
+      <a class="brand" href="/"><img src="https://media.base44.com/images/public/6a8733993f1dd8f5d2e70e74/995dd4883bdeb719c7e64fe39a367ae0_generated_image.png" alt="BloxdBase" /></a>
+      <nav id="mods-nav" class="nav-links" data-nav-links aria-label="Main navigation">
+        <a href="/texture-packs.html">Texture Packs</a><a href="/mods.html">Mods</a><a href="/world-tools.html">World Tools</a><a href="/updates.html">Updates</a><a href="/signin.html">Sign in</a><a class="button" href="/signup.html">Join free</a>
+      </nav><button class="menu-button" data-menu-button aria-controls="mods-nav" aria-expanded="false" aria-label="Open navigation">&#9776;</button>
+    </div></header>
+    <main class="container">
+      <header class="page-heading"><h1>Mods</h1><p>Discover gameplay modifications and useful code for your Bloxd.io worlds.</p></header>
+      <div class="filters"><input id="search" type="search" placeholder="Search mods..." aria-label="Search mods" /><button class="control secondary" id="reload" type="button">Refresh</button></div>
+      <p class="message" id="status" role="status" aria-live="polite">Loading mods...</p>
+      <section class="grid" id="items" aria-label="Mods"></section>
+    </main>
+    <footer><div class="container footer-inner"><span>BloxdBase — community hub for Bloxd.io creators</span><nav class="footer-links"><a href="/updates.html">Updates</a><a href="https://dc.gg/bloxdbase" target="_blank" rel="noreferrer">Discord</a></nav></div></footer>
+    <dialog id="code-dialog"><form method="dialog" class="actions"><button class="control secondary">Close</button></form><h2 id="code-title"></h2><pre><code id="code-preview"></code></pre></dialog>
+  </body>
+</html>
